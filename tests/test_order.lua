@@ -1,5 +1,5 @@
 local ns = {}
-assert(loadfile("Order.lua"))("LogLock", ns)
+assert(loadfile("Order.lua"))("DucksInARow", ns)
 local Order = ns.Order
 
 local failed = 0
@@ -39,6 +39,13 @@ local shown = { block("Westfall", { 4, 3 }, { "Zeta", "Alpha" }), block("Elwynn"
 eq(Order.Arrange(state, "steady", shown), { "h:Elwynn", "q1", "q2", "h:Westfall", "q3", "q4" }, "steady arranges rows")
 eq(Order.Arrange(state, "alpha", shown), { "h:Elwynn", "q1", "q2", "h:Westfall", "q3", "q4" }, "alpha arranges rows")
 eq(Order.Arrange(state, "game", shown), { "h:Westfall", "q4", "q3", "h:Elwynn", "q2", "q1" }, "game order untouched")
+local tracked = { [2] = true, [4] = true }
+eq(Order.Arrange(state, "steady", shown, tracked), { "h:Elwynn", "q2", "q1", "h:Westfall", "q4", "q3" }, "tracked quests lead their zone")
+eq(Order.Arrange(state, "game", shown, { [3] = true }), { "h:Westfall", "q3", "q4", "h:Elwynn", "q2", "q1" }, "tracked first works on the game's order")
+local three = { block("Elwynn", { 1, 2, 5 }) }
+Order.Observe(state, { H("Elwynn"), Q(1), Q(2), Q(5), H("Westfall"), Q(3), Q(4) })
+eq(Order.Arrange(state, "steady", three, { [5] = true, [2] = true }), { "h:Elwynn", "q2", "q5", "q1" }, "tracked keep steady order among themselves")
+eq(Order.Arrange(state, "steady", three, {}), { "h:Elwynn", "q1", "q2", "q5" }, "untracked quests return to their place")
 local unseen = { block("Duskwood", { 9 }), block("Elwynn", { 1 }) }
 eq(Order.Arrange(state, "steady", unseen), { "h:Elwynn", "q1", "h:Duskwood", "q9" }, "an unseen zone goes after the held ones")
 

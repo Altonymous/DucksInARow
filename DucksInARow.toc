@@ -1,0 +1,16 @@
+## Interface: 16001
+## Title: Ducks in a Row
+## Notes: Holds the World Map's quest log in a steady order, keeps zone headers as you left them, puts tracked quests first, shows where to turn in completed quests, and tracks, untracks or drops quests by zone, colour or type. /ducks
+## Author: Altonymous
+## Version: 0.1
+## OptionalDeps: QuestieDB, EllesmereUIQuestTracker
+## SavedVariables: DucksInARowDB
+## SavedVariablesPerCharacter: DucksInARowCharDB
+
+Order.lua
+Groups.lua
+Core.lua
+Bulk.lua
+TurnIn.lua
+Tracker.lua
+Options.lua

@@ -50,7 +50,8 @@ local function Obj()
     end })
     return o
 end
-CreateFrame = function() return Obj() end
+local created = {}
+CreateFrame = function() local o = Obj(); created[#created + 1] = o; return o end
 
 local menus = {}
 Menu = { ModifyMenu = function(tag, fn) menus[tag] = fn end }
@@ -66,9 +67,9 @@ local function Find(d, prefix)
     for _, c in ipairs(d.kids) do if c.text:sub(1, #prefix) == prefix then return c end end
 end
 
-local ns = {}
-assert(loadfile("Groups.lua"))("LogLock", ns)
-assert(loadfile("Bulk.lua"))("LogLock", ns)
+local ns = { stats = { tracked = 0, untracked = 0, capped = 0, dropAsked = 0, dropped = 0, lastDrop = "none yet" } }
+assert(loadfile("Groups.lua"))("DucksInARow", ns)
+assert(loadfile("Bulk.lua"))("DucksInARow", ns)
 ns.InstallBulk()
 
 local failed = 0
@@ -102,7 +103,35 @@ check(dlg.drop.text == "Drop 1", "drop button counts the ticks")
 dlg.drop.OnClick()
 check(abandoned[1] == 21 and #abandoned == 1, "drops the ticked quest only")
 check(not dlg.shown, "window closes")
-timers[1]()
+check(ns.stats.dropAsked == 1 and ns.stats.dropped == 0, "drop asked, not yet counted")
+local removed = created[1]
+removed.OnEvent(removed, "QUEST_REMOVED", 99)
+check(ns.stats.dropped == 0, "another quest's removal is not counted")
+removed.OnEvent(removed, "QUEST_REMOVED", 21)
+check(ns.stats.dropped == 1 and ns.stats.lastDrop == "1 of 1 dropped", "drop counted when the game removes it")
+timers[#timers]()
+
+local groups = Find(header, "Quest groups")
+check(groups, "zone header has Quest groups")
+check(Find(groups, "Red").text:find("1") and Find(groups, "Yellow").enabled == false, "zone groups count that zone only")
+local arathi = Desc("header")
+menus.MENU_QUEST_MAP_FRAME({ questLogIndex = 1 }, arathi)
+Find(Find(Find(arathi, "Quest groups"), "Yellow"), "Track all").fn()
+check(watched[11] and not watched[21], "zone yellow tracks within the zone")
+Find(Find(Find(arathi, "Quest groups"), "Yellow"), "Untrack all").fn()
+
+Constants.QuestWatchConsts.MAX_QUEST_WATCHES = 10
+root = Desc("gear")
+menus.MENU_QUEST_MAP_FRAME_SETTINGS(nil, root)
+local all = Find(root, "Track all quests")
+check(all and all.text:find("3") and all.enabled, "track all counts every listed quest")
+check(Find(root, "Untrack all quests").enabled == false, "untrack all greyed with nothing tracked")
+all.fn()
+check(nwatch == 3, "track all tracks every quest")
+root = Desc("gear")
+menus.MENU_QUEST_MAP_FRAME_SETTINGS(nil, root)
+Find(root, "Untrack all quests").fn()
+check(nwatch == 0, "untrack all quests")
 
 local dungeon = Find(root, "Dungeon")
 check(dungeon and dungeon.text:find("1"), "dungeon counts one")

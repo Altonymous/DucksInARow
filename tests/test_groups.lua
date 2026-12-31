@@ -1,5 +1,5 @@
 local ns = {}
-assert(loadfile("Groups.lua"))("LogLock", ns)
+assert(loadfile("Groups.lua"))("DucksInARow", ns)
 local G = ns.Groups
 local tags = { elite = 1, dungeon = 81, raid = 62 }
 local failed = 0

@@ -84,8 +84,9 @@ local function Lower(s) return string.lower(s or "") end
 -- { title = string, header = row or nil, quests = { { questID, title, row } } }.
 -- Returns the rows in the order to show: each block's header, then its
 -- quests. A block or quest the state has not seen keeps its place after the
--- ones it has.
-function Order.Arrange(state, mode, blocks)
+-- ones it has. first: questID -> true for quests that lead their zone, each
+-- part still in the mode's order.
+function Order.Arrange(state, mode, blocks, first)
     local sorted = {}
     for i, b in ipairs(blocks) do sorted[i] = { block = b, at = i } end
     if mode == "steady" then
@@ -125,6 +126,15 @@ function Order.Arrange(state, mode, blocks)
                 if tx ~= ty then return tx < ty end
                 return x.at < y.at
             end)
+        end
+        if first then
+            local lead, rest = {}, {}
+            for _, item in ipairs(qs) do
+                local into = first[item.q.questID] and lead or rest
+                into[#into + 1] = item
+            end
+            for _, item in ipairs(rest) do lead[#lead + 1] = item end
+            qs = lead
         end
         for _, item in ipairs(qs) do rows[#rows + 1] = item.q.row end
     end

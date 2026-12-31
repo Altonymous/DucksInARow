@@ -6,10 +6,21 @@ local log = {
     { isHeader = true, title = "Westfall", isCollapsed = false },
     { questID = 3, title = "Gamma" },
 }
+local watched = {}
 C_QuestLog = {
     GetNumQuestLogEntries = function() return #log end,
     GetInfo = function(i) return log[i] end,
+    GetQuestWatchType = function(id) return watched[id] and 0 or nil end,
+    GetHeaderIndexForQuest = function(id)
+        local h
+        for i, e in ipairs(log) do
+            if e.isHeader then h = i elseif e.questID == id then return h end
+        end
+    end,
 }
+local timers = {}
+C_Timer = { After = function(_, f) timers[#timers + 1] = f end }
+date = os.date
 QuestLogButtonTypes = { Header = 3, Quest = 8 }
 local calls = {}
 function ExpandQuestHeader(i) calls[#calls + 1] = "expand " .. log[i].title; log[i].isCollapsed = false end
@@ -96,8 +107,8 @@ function CreateFrame()
 end
 
 local ns = {}
-assert(loadfile("Order.lua"))("LogLock", ns)
-assert(loadfile("Core.lua"))("LogLock", ns)
+assert(loadfile("Order.lua"))("DucksInARow", ns)
+assert(loadfile("Core.lua"))("DucksInARow", ns)
 local ev = frames[1]
 ev.fn(ev, "PLAYER_LOGIN")
 
@@ -120,13 +131,66 @@ check(y.Elwynn > y[1] and y[1] > y[2] and y[2] > y.Westfall and y.Westfall > y[3
 check(y.Elwynn == -24, "first row keeps its slot")
 check(contents.height == 20 + 4 + 26 + 2 + 16 - 3 + 16 + 4 + 26 + 2 + 16, "height follows the gaps")
 
-LogLockDB.order = "game"
+-- Tracking quest 2 puts it first in Elwynn; untracking puts it back.
+watched[2] = true
+Redraw()
+y = {}
+for _, r in ipairs(titles) do y[r.questID] = r.y end
+check(y[2] > y[1], "a tracked quest leads its zone")
+watched[2] = nil
+Redraw()
+y = {}
+for _, r in ipairs(titles) do y[r.questID] = r.y end
+check(y[1] > y[2], "an untracked quest goes back to its place")
+
+-- Tracking a quest in a closed zone opens it, a frame later.
+local wi
+for i, e in ipairs(log) do if e.title == "Westfall" then wi = i end end
+log[wi].isCollapsed = true
+calls = {}
+watched[3] = true
+ev.fn(ev, "QUEST_WATCH_LIST_CHANGED", 3, true)
+check(#calls == 0, "zone not opened inside the watch event")
+timers[#timers]()
+check(calls[1] == "expand Westfall", "tracking opens the quest's zone")
+calls = {}
+ev.fn(ev, "QUEST_WATCH_LIST_CHANGED", 3, false)
+check(#timers == 1, "untracking opens nothing")
+DucksInARowDB.expandTracked = false
+log[wi].isCollapsed = true
+ev.fn(ev, "QUEST_WATCH_LIST_CHANGED", 3, true)
+check(#timers == 1, "setting off: no zone opened")
+DucksInARowDB.expandTracked = true
+watched[3] = nil
+
+-- A turn-in line that wraps makes its row taller; the rows below move down.
+Redraw()
+local y0 = {}
+for _, r in ipairs(titles) do y0[r.questID] = r.y end
+local h0 = contents.height
+ns.TurnInApply = function(list)
+    for _, r in ipairs(list) do if r.questID == 1 then r.h = r.h + 12 end end
+    return true
+end
+Redraw()
+local y1 = {}
+for _, r in ipairs(titles) do y1[r.questID] = r.y end
+check(y1[1] == y0[1] and y1[2] == y0[2] - 12, "rows below a taller turn-in line move down")
+check(contents.height == h0 + 12, "the log grows with the line")
+ns.TurnInApply = nil
+
+DucksInARowDB.trackedFirst = false
+DucksInARowDB.order = "game"
 Redraw()
 local wy = nil
 for _, r in ipairs(headers) do if log[r.questLogIndex].title == "Westfall" then wy = r.y end end
 check(wy == -24, "Game's own leaves the game's order")
 
-SlashCmdList.LOGLOCK("debug")
+check(DucksInARowCharDB.debug.zonesOpened == 1 and DucksInARowCharDB.debug.passes > 0, "counts kept in the saved table")
+SlashCmdList.DUCKSINAROW("debug reset")
+check(DucksInARowCharDB.debug.passes == 0, "debug reset zeroes the counts")
+printed = {}
+SlashCmdList.DUCKSINAROW("debug")
 check(#printed >= 4, "debug prints a report")
 for _, line in ipairs(printed) do io.write(line, "\n") end
 

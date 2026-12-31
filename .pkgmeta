@@ -1,4 +1,4 @@
-package-as: LogLock
+package-as: DucksInARow
 
 manual-changelog:
   filename: CHANGELOG.md

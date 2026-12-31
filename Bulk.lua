@@ -1,12 +1,9 @@
 local _, ns = ...
 local Groups = ns.Groups
 
-local stats = {
-    gearHooked = false, headerHooked = false,
-    tracked = 0, untracked = 0, capped = 0,
-    dropAsked = 0, dropped = 0, lastDrop = "none yet",
-}
-ns.bulkStats = stats
+local stats = ns.stats
+local menus = { gear = false, header = false }
+ns.bulkMenus = menus
 
 local function Tags()
     local c = Constants and Constants.QuestConsts or {}
@@ -67,8 +64,8 @@ local function Track(list, label)
     stats.tracked = stats.tracked + #fit
     if left > 0 then
         stats.capped = stats.capped + left
-        UIErrorsFrame:AddMessage(("Tracked %d of %d %s quests: the game tracks %d at most.")
-            :format(#fit, #wanted, label, cap), 1, 0.82, 0)
+        UIErrorsFrame:AddMessage(("Tracked %d of %d %squests: the game tracks %d at most.")
+            :format(#fit, #wanted, label ~= "" and label .. " " or "", cap), 1, 0.82, 0)
     end
 end
 
@@ -117,6 +114,7 @@ end
 
 local ROWS, ROW_H = 14, 20
 local dlg
+local pending = {}
 
 local function DropTicked()
     local ids = {}
@@ -131,19 +129,29 @@ local function DropTicked()
         C_QuestLog.AbandonQuest()
     end
     stats.dropAsked = stats.dropAsked + #ids
-    -- The server answers each drop later; count what actually left the log.
-    C_Timer.After(2, function()
-        local gone = 0
-        for _, id in ipairs(ids) do
-            if not C_QuestLog.GetLogIndexForQuestID(id) then gone = gone + 1 end
-        end
-        stats.dropped = stats.dropped + gone
-        stats.lastDrop = ("%d of %d dropped"):format(gone, #ids)
-        if gone < #ids then
-            print(("|cffe6b85cLog Lock|r dropped %d of %d quests; the game kept the rest."):format(gone, #ids))
+    local batch = { asked = #ids, gone = 0 }
+    for _, id in ipairs(ids) do pending[id] = batch end
+    stats.lastDrop = ("0 of %d dropped, waiting on the game"):format(#ids)
+    -- Drops are counted as the game removes each quest (QUEST_REMOVED); this
+    -- only reports the ones it still has after a while.
+    C_Timer.After(5, function()
+        for _, id in ipairs(ids) do if pending[id] == batch then pending[id] = nil end end
+        if batch.gone < batch.asked then
+            print(("|cffe6b85cDucks in a Row|r dropped %d of %d quests; the game kept the rest."):format(batch.gone, batch.asked))
         end
     end)
 end
+
+local removed = CreateFrame("Frame")
+removed:RegisterEvent("QUEST_REMOVED")
+removed:SetScript("OnEvent", function(_, _, questID)
+    local batch = questID and pending[questID]
+    if not batch then return end
+    pending[questID] = nil
+    batch.gone = batch.gone + 1
+    stats.dropped = stats.dropped + 1
+    stats.lastDrop = ("%d of %d dropped"):format(batch.gone, batch.asked)
+end)
 
 local function Recount()
     local n = 0
@@ -156,7 +164,7 @@ end
 
 local function Dialog()
     if dlg then return dlg end
-    dlg = CreateFrame("Frame", "LogLockDropFrame", UIParent, "BackdropTemplate")
+    dlg = CreateFrame("Frame", "DucksInARowDropFrame", UIParent, "BackdropTemplate")
     dlg:SetSize(400, 120)
     dlg:SetPoint("CENTER", 0, 60)
     dlg:SetFrameStrata("DIALOG")
@@ -255,33 +263,51 @@ local function AddActions(sub, list, label, dropText)
     sub:CreateButton("|cffff5050" .. dropText .. "|r", function() AskDrop(list) end)
 end
 
-local function GearMenu(_, root)
-    local by = Groups.Collect(LogQuests(), Tags())
-    root:CreateDivider()
-    root:CreateTitle("Quest groups")
-    if root.AddMenuReleasedCallback then root:AddMenuReleasedCallback(function() Highlight(nil) end) end
+-- One button per quest group, each opening Track all / Untrack all / Drop
+-- all for the group's quests in list.
+local function AddGroups(root, list, menuRoot)
+    menuRoot = menuRoot or root
+    local released = menuRoot.AddMenuReleasedCallback
+    local by = Groups.Collect(list, Tags())
+    if released then menuRoot:AddMenuReleasedCallback(function() Highlight(nil) end) end
     for _, g in ipairs(Groups.LIST) do
         if not g then
             root:CreateDivider()
         else
-            local list = by[g.key]
-            local sub = root:CreateButton(("%s |cff999999%d|r"):format(g.name, #list))
-            if #list == 0 then
+            local group = by[g.key]
+            local sub = root:CreateButton(("%s |cff999999%d|r"):format(g.name, #group))
+            if #group == 0 then
                 sub:SetEnabled(false)
             else
-                sub:CreateTitle(("%s (%d)"):format(g.name, #list))
-                AddActions(sub, list, g.name:lower(), "Drop all...")
+                sub:CreateTitle(("%s (%d)"):format(g.name, #group))
+                AddActions(sub, group, g.name:lower(), "Drop all...")
                 if sub.SetOnEnter then
-                    sub:SetOnEnter(function() Highlight(list) end)
+                    sub:SetOnEnter(function() Highlight(group) end)
                     -- Moving into the group's own submenu leaves its row, so the
                     -- glow is cleared when the menu closes, where the menu says so.
-                    if not root.AddMenuReleasedCallback then
+                    if not released then
                         sub:SetOnLeave(function() Highlight(nil) end)
                     end
                 end
             end
         end
     end
+end
+
+local function GearMenu(_, root)
+    local all = LogQuests()
+    local tracked = 0
+    for _, q in ipairs(all) do if Watched(q.questID) then tracked = tracked + 1 end end
+    root:CreateDivider()
+    local track = root:CreateButton(("Track all quests |cff999999%d|r"):format(#all - tracked),
+        function() Track(all, "") end)
+    track:SetEnabled(#all - tracked > 0)
+    local untrack = root:CreateButton(("Untrack all quests |cff999999%d|r"):format(tracked),
+        function() Untrack(all) end)
+    untrack:SetEnabled(tracked > 0)
+    root:CreateDivider()
+    root:CreateTitle("Quest groups")
+    AddGroups(root, all)
 end
 
 local function HeaderMenu(owner, root)
@@ -291,19 +317,22 @@ local function HeaderMenu(owner, root)
     local list = LogQuests(index)
     if #list == 0 then return end
     root:CreateDivider()
+    local groups = root:CreateButton("Quest groups")
+    groups:CreateTitle(("Quest groups in %s"):format(info.title or "this zone"))
+    AddGroups(groups, list, root)
     root:CreateButton(("|cffff5050Drop all %d quest%s...|r"):format(#list, #list == 1 and "" or "s"),
         function() AskDrop(list) end)
 end
 
 function ns.InstallBulk()
     if not (Menu and Menu.ModifyMenu) then return end
-    if not stats.gearHooked then
+    if not menus.gear then
         Menu.ModifyMenu("MENU_QUEST_MAP_FRAME_SETTINGS", GearMenu)
-        stats.gearHooked = true
+        menus.gear = true
     end
-    if not stats.headerHooked then
+    if not menus.header then
         Menu.ModifyMenu("MENU_QUEST_MAP_FRAME", HeaderMenu)
-        stats.headerHooked = true
+        menus.header = true
     end
 end
 
