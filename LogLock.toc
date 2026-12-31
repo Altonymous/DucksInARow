@@ -1,0 +1,12 @@
+## Interface: 16001
+## Title: Log Lock
+## Notes: Holds the World Map's quest log in a steady order, keeps zone headers as you left them, and tracks, untracks or drops quests by zone, colour or type. /loglock
+## Author: Altonymous
+## Version: 0.1
+## SavedVariables: LogLockDB
+## SavedVariablesPerCharacter: LogLockCharDB
+
+Order.lua
+Groups.lua
+Bulk.lua
+Core.lua
