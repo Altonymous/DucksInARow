@@ -249,8 +249,8 @@ SlashCmdList.DUCKSINAROW = function(msg)
     msg = strtrim(msg or ""):lower()
     if msg == "debug" then return Debug() end
     if msg == "turnin" then return ns.TurnIn and ns.TurnIn.Probe() end
-    if msg == "debug party" and ns.Comm then
-        return ns.Comm.Debug(function(...) print("|cffe6b85cDucks in a Row|r", ...) end)
+    if msg == "debug party" and ns.Party then
+        return ns.Party.Debug(function(...) print("|cffe6b85cDucks in a Row|r", ...) end)
     end
     if msg == "debug reset" then
         ResetCounters()
@@ -287,6 +287,7 @@ events:SetScript("OnEvent", function(_, event, arg1, arg2)
         SaveHeaders()
         Order.Observe(state, (ReadLog()))
         ns.db, ns.chardb = db, chardb
+        if ns.Party then ns.Party.Init(db) end
         if ns.BuildOptions then ns.BuildOptions() end
         Install()
     elseif event == "ADDON_LOADED" then

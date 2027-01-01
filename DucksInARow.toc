@@ -17,6 +17,7 @@ Groups.lua
 Core.lua
 Comm.lua
 PartyLogic.lua
+Party.lua
 Bulk.lua
 TurnIn.lua
 Tracker.lua

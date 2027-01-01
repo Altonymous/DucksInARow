@@ -42,7 +42,7 @@ Install and play. The quest log beside the map holds its order from login on.
 | `/ducks` | none | opens the settings | Under Options, AddOns, Ducks in a Row. |
 | `/ducks debug` | none | prints a report | Hooks, passes, rows moved, last reason nothing moved, headers restored, zones opened, tracks, drops. Counts are saved per character and survive `/reload`. |
 | `/ducks debug reset` | none | zeroes the counts | |
-| `/ducks debug party` | none | prints a report | Party messages sent, received and dropped, and the last 10 lines of the party log (200 kept per character). |
+| `/ducks debug party` | none | prints a report | Each remembered party member (addon or not, here or away, quests, finished quests), who is still being read, quests someone lacks, then party messages sent, received and dropped and the last 10 lines of the party log (200 kept per character). |
 | `/ducks turnin` | none | prints what is known about each completed quest's turn-in | The game's map spot, its own line, the quest database's finisher, and the line shown. |
 | Click a turn-in line | a completed quest | sets the game's waypoint and tracks it | Waypoint addons that follow the game's waypoint pick it up, including their close-range marker. |
 | Gear menu, Track all quests / Untrack all quests | none | tracks or untracks every quest in the log | Each shows how many it would change; greyed at 0. |
