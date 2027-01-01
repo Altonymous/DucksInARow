@@ -7,9 +7,15 @@
 ## SavedVariables: DucksInARowDB
 ## SavedVariablesPerCharacter: DucksInARowCharDB
 
+Libs\LibStub\LibStub.lua
+Libs\CallbackHandler-1.0\CallbackHandler-1.0.xml
+Libs\AceComm-3.0\AceComm-3.0.xml
+Libs\AceSerializer-3.0\AceSerializer-3.0.xml
+
 Order.lua
 Groups.lua
 Core.lua
+Comm.lua
 Bulk.lua
 TurnIn.lua
 Tracker.lua
