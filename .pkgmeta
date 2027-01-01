@@ -8,3 +8,4 @@ ignore:
   - tests
   - README.md
   - .addon-checks.json
+  - .quality-baseline.json
