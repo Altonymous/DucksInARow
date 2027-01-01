@@ -1,5 +1,5 @@
 {
-  "globals": ["SLASH_DUCKSINAROW1", "SLASH_DUCKSINAROW2"],
+  "globals": ["SLASH_DUCKSINAROW1", "SLASH_DUCKSINAROW2", "TomTom"],
   "referenceAllow": [
     {
       "name": "EllesmereUI",
