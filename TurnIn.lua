@@ -13,7 +13,9 @@ local function Database()
         lib = false
         if type(GetLibQuestieDB) == "function" then
             local ok, got = pcall(GetLibQuestieDB, CONTRACT, addonName)
-            if ok and got and got.Quest and got.Npc then lib = got end
+            if ok and got and got.Quest and got.Npc then
+                lib = got
+            end
         end
     end
     return lib or nil
@@ -32,28 +34,41 @@ local function MapForArea(areaID)
             local ok, t = pcall(chunk or error)
             raw = ok and t or nil
         end
-        if type(raw) == "table" then areaToMap = raw end
+        if type(raw) == "table" then
+            areaToMap = raw
+        end
     end
     return areaToMap and areaToMap[areaID] or nil
 end
 
 local function Get(entity, id, key)
     local ok, v = pcall(entity.Get, id, key)
-    if ok then return v end
+    if ok then
+        return v
+    end
 end
 
 -- The quest's finisher from the database: name and every spawn as
 -- { mapID, x, y } with x, y from 0 to 1.
 local function Finisher(questID)
     local db = Database()
-    if not db then return nil end
+    if not db then
+        return nil
+    end
     local by = Get(db.Quest, questID, "finishedBy")
-    if type(by) ~= "table" then return nil end
+    if type(by) ~= "table" then
+        return nil
+    end
     local npcs, objects = by[1], by[2]
     local entity, id
-    if type(npcs) == "table" and npcs[1] then entity, id = db.Npc, npcs[1]
-    elseif type(objects) == "table" and objects[1] and db.Object then entity, id = db.Object, objects[1] end
-    if not id then return nil end
+    if type(npcs) == "table" and npcs[1] then
+        entity, id = db.Npc, npcs[1]
+    elseif type(objects) == "table" and objects[1] and db.Object then
+        entity, id = db.Object, objects[1]
+    end
+    if not id then
+        return nil
+    end
     local found = { name = Get(entity, id, "name"), spots = {} }
     local spawns = Get(entity, id, "spawns")
     if type(spawns) == "table" then
@@ -73,7 +88,9 @@ end
 
 local function NativeSpot(questID)
     local mapID = GetQuestUiMapID and GetQuestUiMapID(questID)
-    if not (mapID and mapID > 0) then return nil end
+    if not (mapID and mapID > 0) then
+        return nil
+    end
     for _, poi in ipairs(C_QuestLog.GetQuestsOnMap(mapID) or {}) do
         if poi.questID == questID and poi.x and poi.y then
             return { mapID = mapID, x = poi.x, y = poi.y }, mapID
@@ -88,20 +105,27 @@ local cache = {}
 -- The game's own map spot comes first; the database names the finisher and
 -- fills the spot when the game has none.
 function TurnIn.Find(questID)
-    if cache[questID] ~= nil then return cache[questID] or nil end
+    if cache[questID] ~= nil then
+        return cache[questID] or nil
+    end
     local spot, questMap = NativeSpot(questID)
     local finisher = Finisher(questID)
     if not spot and finisher and #finisher.spots > 0 then
         spot = finisher.spots[1]
         for _, s in ipairs(finisher.spots) do
-            if s.mapID == questMap then spot = s; break end
+            if s.mapID == questMap then
+                spot = s
+                break
+            end
         end
     end
     local found = false
     if spot then
         local map = C_Map.GetMapInfo(spot.mapID)
         found = {
-            mapID = spot.mapID, x = spot.x, y = spot.y,
+            mapID = spot.mapID,
+            x = spot.x,
+            y = spot.y,
             zone = map and map.name or "",
             npc = finisher and finisher.name or nil,
         }
@@ -116,7 +140,9 @@ local SUB = "   "
 function TurnIn.Text(found, indent)
     local pad = (indent or "") .. SUB
     local lines = { "Turn In:", pad .. "Zone: " .. found.zone }
-    if found.npc then lines[#lines + 1] = pad .. "NPC: " .. found.npc end
+    if found.npc then
+        lines[#lines + 1] = pad .. "NPC: " .. found.npc
+    end
     lines[#lines + 1] = ("%sCoordinates: %.1f, %.1f"):format(pad, found.x * 100, found.y * 100)
     return table.concat(lines, "\n")
 end
@@ -144,10 +170,14 @@ end
 function TurnIn.Tooltip(owner, found, title, questID)
     GameTooltip:SetOwner(owner, "ANCHOR_RIGHT")
     GameTooltip:AddLine(title or "", 1, 0.82, 0)
-    if found.npc then GameTooltip:AddLine(found.npc, 1, 1, 1) end
+    if found.npc then
+        GameTooltip:AddLine(found.npc, 1, 1, 1)
+    end
     GameTooltip:AddLine(("%s  %.1f, %.1f"):format(found.zone, found.x * 100, found.y * 100), 1, 1, 1)
     local route = questID and C_QuestLog.GetNextWaypointText and C_QuestLog.GetNextWaypointText(questID)
-    if route and route ~= "" then GameTooltip:AddLine("Route: " .. route, 0.8, 0.8, 0.8, true) end
+    if route and route ~= "" then
+        GameTooltip:AddLine("Route: " .. route, 0.8, 0.8, 0.8, true)
+    end
     GameTooltip:AddLine("Click: set a waypoint", 0.5, 0.8, 1)
     GameTooltip:Show()
 end
@@ -158,11 +188,19 @@ function TurnIn.SetWaypoint(found, title)
         return
     end
     C_Map.SetUserWaypoint(UiMapPoint.CreateFromCoordinates(found.mapID, found.x, found.y))
-    if C_SuperTrack and C_SuperTrack.SetSuperTrackedUserWaypoint then C_SuperTrack.SetSuperTrackedUserWaypoint(true) end
+    if C_SuperTrack and C_SuperTrack.SetSuperTrackedUserWaypoint then
+        C_SuperTrack.SetSuperTrackedUserWaypoint(true)
+    end
     stats.waypoints = (stats.waypoints or 0) + 1
     if TomTom and TomTom.AddWaypoint then
-        pcall(TomTom.AddWaypoint, TomTom, found.mapID, found.x, found.y,
-            { title = found.npc or title, from = "Ducks in a Row" })
+        pcall(
+            TomTom.AddWaypoint,
+            TomTom,
+            found.mapID,
+            found.x,
+            found.y,
+            { title = found.npc or title, from = "Ducks in a Row" }
+        )
     end
 end
 
@@ -173,12 +211,20 @@ local used = 0
 
 local function Hit(i)
     local h = hits[i]
-    if h then return h end
+    if h then
+        return h
+    end
     h = CreateFrame("Button", nil, QuestScrollFrame.Contents)
     h:RegisterForClicks("LeftButtonUp")
-    h:SetScript("OnClick", function(self) TurnIn.SetWaypoint(self.found, self.title) end)
-    h:SetScript("OnEnter", function(self) TurnIn.Tooltip(self, self.found, self.title, self.questID) end)
-    h:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    h:SetScript("OnClick", function(self)
+        TurnIn.SetWaypoint(self.found, self.title)
+    end)
+    h:SetScript("OnEnter", function(self)
+        TurnIn.Tooltip(self, self.found, self.title, self.questID)
+    end)
+    h:SetScript("OnLeave", function()
+        GameTooltip:Hide()
+    end)
     local glow = h:CreateTexture(nil, "HIGHLIGHT")
     glow:SetAllPoints()
     glow:SetColorTexture(1, 0.82, 0, 0.12)
@@ -187,7 +233,9 @@ local function Hit(i)
 end
 
 function TurnIn.Clear()
-    for i = 1, used do hits[i]:Hide() end
+    for i = 1, used do
+        hits[i]:Hide()
+    end
     used = 0
 end
 ns.TurnInClear = TurnIn.Clear
@@ -195,9 +243,13 @@ ns.TurnInClear = TurnIn.Clear
 -- Rewrites the turn-in line of each completed quest among rows. Returns true
 -- when a row grew, so the caller re-spaces the rows below it.
 function TurnIn.Apply(rows)
-    if not TurnIn.Shows("log") then return false end
+    if not TurnIn.Shows("log") then
+        return false
+    end
     local scroll = QuestScrollFrame
-    if not (scroll and scroll.objectiveFramePool) then return false end
+    if not (scroll and scroll.objectiveFramePool) then
+        return false
+    end
     local lineOf = {}
     for obj in scroll.objectiveFramePool:EnumerateActive() do
         if obj.questID then
@@ -236,11 +288,17 @@ ns.TurnInApply = TurnIn.Apply
 local events = CreateFrame("Frame")
 events:RegisterEvent("QUEST_REMOVED")
 events:RegisterEvent("QUEST_ACCEPTED")
-events:SetScript("OnEvent", function(_, _, questID) if questID then cache[questID] = nil end end)
+events:SetScript("OnEvent", function(_, _, questID)
+    if questID then
+        cache[questID] = nil
+    end
+end)
 
 -- What every source gives for each completed quest, for checking a client.
 function TurnIn.Probe()
-    local p = function(...) print("|cffe6b85cDucks in a Row|r", ...) end
+    local p = function(...)
+        print("|cffe6b85cDucks in a Row|r", ...)
+    end
     local db = Database()
     p("quest database:", db and "loaded" or "not loaded")
     local n = 0
@@ -250,12 +308,21 @@ function TurnIn.Probe()
             n = n + 1
             local id = info.questID
             local spot, questMap = NativeSpot(id)
-            p(("%s (%d): quest map %s, game spot %s"):format(info.title or "?", id, tostring(questMap),
-                spot and ("%.1f, %.1f"):format(spot.x * 100, spot.y * 100) or "none"))
+            p(
+                ("%s (%d): quest map %s, game spot %s"):format(
+                    info.title or "?",
+                    id,
+                    tostring(questMap),
+                    spot and ("%.1f, %.1f"):format(spot.x * 100, spot.y * 100) or "none"
+                )
+            )
             local wm, wx, wy = C_QuestLog.GetNextWaypoint(id)
             local wt = C_QuestLog.GetNextWaypointText(id)
-            p("   next waypoint:", wm and ("%s %.1f, %.1f"):format(wm, wx * 100, wy * 100) or "none",
-                wt and ("(" .. wt .. ")") or "")
+            p(
+                "   next waypoint:",
+                wm and ("%s %.1f, %.1f"):format(wm, wx * 100, wy * 100) or "none",
+                wt and ("(" .. wt .. ")") or ""
+            )
             p("   game's line:", GetQuestLogCompletionText(i) or "none")
             local f = Finisher(id)
             p("   database:", f and (tostring(f.name) .. ", " .. #f.spots .. " spot(s)") or "none")
@@ -264,5 +331,7 @@ function TurnIn.Probe()
             p("   shown:", found and TurnIn.Text(found):gsub("\n", " / ") or "the game's line")
         end
     end
-    if n == 0 then p("no completed quests in the log") end
+    if n == 0 then
+        p("no completed quests in the log")
+    end
 end

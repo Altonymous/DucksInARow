@@ -2,26 +2,43 @@ local addonName, ns = ...
 local Order = ns.Order
 
 local DEFAULTS = {
-    order = "steady", holdHeaders = true, expandTracked = true, trackedFirst = true,
-    showTurnIn = true, turnInWhere = "both", shareTurnIn = true,
+    order = "steady",
+    holdHeaders = true,
+    expandTracked = true,
+    trackedFirst = true,
+    showTurnIn = true,
+    turnInWhere = "both",
+    shareTurnIn = true,
 }
 local ORDER_NAMES = { steady = "Steady", alpha = "Alphabetical", game = "Game's own" }
 ns.ORDER_NAMES = ORDER_NAMES
 
 -- Saved per character so the counts outlive a /reload.
 local COUNTERS = {
-    passes = 0, moved = 0, lastSkip = "none yet",
-    resets = 0, headerFixes = 0, lastFixSkip = "none yet", zonesOpened = 0,
-    tracked = 0, untracked = 0, capped = 0,
-    dropAsked = 0, dropped = 0, lastDrop = "none yet",
-    waypoints = 0, trackerPasses = 0,
+    passes = 0,
+    moved = 0,
+    lastSkip = "none yet",
+    resets = 0,
+    headerFixes = 0,
+    lastFixSkip = "none yet",
+    zonesOpened = 0,
+    tracked = 0,
+    untracked = 0,
+    capped = 0,
+    dropAsked = 0,
+    dropped = 0,
+    lastDrop = "none yet",
+    waypoints = 0,
+    trackerPasses = 0,
 }
 
 local db, chardb
 local state = Order.NewState()
 local hooked = {}
 local stats = {}
-for k, v in pairs(COUNTERS) do stats[k] = v end
+for k, v in pairs(COUNTERS) do
+    stats[k] = v
+end
 ns.stats = stats
 
 -- QuestMapFrame.lua's gap above a row in a plain zone section, by the type
@@ -34,9 +51,15 @@ local GAP = {
 
 local function TypeName(row)
     local t = row.GetButtonType and row:GetButtonType()
-    if not (t and QuestLogButtonTypes) then return nil end
-    if t == QuestLogButtonTypes.Header then return "Header" end
-    if t == QuestLogButtonTypes.Quest then return "Quest" end
+    if not (t and QuestLogButtonTypes) then
+        return nil
+    end
+    if t == QuestLogButtonTypes.Header then
+        return "Header"
+    end
+    if t == QuestLogButtonTypes.Quest then
+        return "Quest"
+    end
     return nil
 end
 
@@ -47,7 +70,8 @@ local function ReadLog()
         if info then
             entries[#entries + 1] = { isHeader = info.isHeader, title = info.title, questID = info.questID }
             if info.isHeader and info.title then
-                headers[#headers + 1] = { title = info.title, isCollapsed = info.isCollapsed and true or false, index = i }
+                headers[#headers + 1] =
+                    { title = info.title, isCollapsed = info.isCollapsed and true or false, index = i }
             end
         end
     end
@@ -69,7 +93,9 @@ local function Reanchor(contents)
     if not (scroll and scroll.headerFramePool and scroll.titleFramePool and sep and sep.layoutIndex) then
         return Skip("quest log frames not found")
     end
-    if ns.TurnInClear then ns.TurnInClear() end
+    if ns.TurnInClear then
+        ns.TurnInClear()
+    end
     local rows = {}
     for _, pool in ipairs({ scroll.headerFramePool, scroll.titleFramePool }) do
         for row in pool:EnumerateActive() do
@@ -78,10 +104,16 @@ local function Reanchor(contents)
             end
         end
     end
-    if #rows < 2 then return Skip("fewer than two rows") end
-    table.sort(rows, function(a, b) return a.layoutIndex < b.layoutIndex end)
+    if #rows < 2 then
+        return Skip("fewer than two rows")
+    end
+    table.sort(rows, function(a, b)
+        return a.layoutIndex < b.layoutIndex
+    end)
     for i, row in ipairs(rows) do
-        if not TypeName(row) then return Skip("a row that is not a zone or quest") end
+        if not TypeName(row) then
+            return Skip("a row that is not a zone or quest")
+        end
         if i > 1 and row.layoutIndex ~= rows[i - 1].layoutIndex + 1 then
             return Skip("another frame between the rows")
         end
@@ -96,7 +128,9 @@ local function Reanchor(contents)
         local tops, top = {}, -(firstY or 0)
         for i, row in ipairs(list) do
             local _, _, pad, bottomPad = contents:GetChildPadding(row)
-            if i > 1 then top = top + gapOf(list[i - 1], row, pad) end
+            if i > 1 then
+                top = top + gapOf(list[i - 1], row, pad)
+            end
             tops[i] = top
             local _, h = contents:GetChildSize(row)
             top = top + h + bottomPad + spacing
@@ -104,7 +138,9 @@ local function Reanchor(contents)
         return tops, top
     end
     -- Measured before a turn-in line can make a row taller.
-    local _, oldBottom = Tops(rows, function(_, _, pad) return pad end)
+    local _, oldBottom = Tops(rows, function(_, _, pad)
+        return pad
+    end)
     local grew = ns.TurnInApply and ns.TurnInApply(rows) or false
 
     local ordered = rows
@@ -133,13 +169,18 @@ local function Reanchor(contents)
     end
     local same = true
     for i, row in ipairs(ordered) do
-        if row ~= rows[i] then same = false; break end
+        if row ~= rows[i] then
+            same = false
+            break
+        end
     end
     if same and not grew then
         return Skip(db.order == "game" and not db.trackedFirst and "order is Game's own" or "already in order")
     end
 
-    local tops, newBottom = Tops(ordered, function(prev, row) return GAP[TypeName(prev)][TypeName(row)] end)
+    local tops, newBottom = Tops(ordered, function(prev, row)
+        return GAP[TypeName(prev)][TypeName(row)]
+    end)
     local x = {}
     for _, row in ipairs(rows) do
         local _, _, _, px = row:GetPoint(1)
@@ -149,15 +190,23 @@ local function Reanchor(contents)
         row:ClearAllPoints()
         row:SetPoint("TOPLEFT", contents, "TOPLEFT", x[row], -tops[i])
     end
-    if newBottom ~= oldBottom then contents:SetHeight(contents:GetHeight() + newBottom - oldBottom) end
-    if not same then stats.moved = stats.moved + 1 end
+    if newBottom ~= oldBottom then
+        contents:SetHeight(contents:GetHeight() + newBottom - oldBottom)
+    end
+    if not same then
+        stats.moved = stats.moved + 1
+    end
     Skip(same and "none: rows re-spaced for turn-in lines" or "none: rows moved")
 end
 
 local function SaveHeaders()
-    if not db.holdHeaders then return end
+    if not db.holdHeaders then
+        return
+    end
     local _, headers = ReadLog()
-    for _, h in ipairs(headers) do chardb.headers[h.title] = h.isCollapsed end
+    for _, h in ipairs(headers) do
+        chardb.headers[h.title] = h.isCollapsed
+    end
 end
 
 -- Runs right after the game's own reset of the headers (QuestMapFrame_ResetFilters,
@@ -165,16 +214,26 @@ end
 -- shows the headers as the player left them.
 local function RestoreHeaders()
     stats.resets = stats.resets + 1
-    if not db.holdHeaders then stats.lastFixSkip = "setting off"; return end
+    if not db.holdHeaders then
+        stats.lastFixSkip = "setting off"
+        return
+    end
     local _, headers = ReadLog()
     local fixes = Order.HeaderFixes(chardb.headers, headers)
-    if #fixes == 0 then stats.lastFixSkip = "nothing to change"; return end
+    if #fixes == 0 then
+        stats.lastFixSkip = "nothing to change"
+        return
+    end
     for _, fix in ipairs(fixes) do
         -- Indexes are found again for each fix: a collapse may renumber the log.
         local _, now = ReadLog()
         for _, h in ipairs(now) do
             if h.title == fix.title and h.isCollapsed ~= fix.collapse then
-                if fix.collapse then CollapseQuestHeader(h.index) else ExpandQuestHeader(h.index) end
+                if fix.collapse then
+                    CollapseQuestHeader(h.index)
+                else
+                    ExpandQuestHeader(h.index)
+                end
                 stats.headerFixes = stats.headerFixes + 1
                 break
             end
@@ -201,8 +260,12 @@ local function OpenTrackedZones()
 end
 
 local function OnWatchChanged(questID, added)
-    if not (db.expandTracked and questID and added) then return end
-    if next(toOpen) == nil then C_Timer.After(0, OpenTrackedZones) end
+    if not (db.expandTracked and questID and added) then
+        return
+    end
+    if next(toOpen) == nil then
+        C_Timer.After(0, OpenTrackedZones)
+    end
     toOpen[questID] = true
 end
 
@@ -212,8 +275,12 @@ local function Install()
         hooksecurefunc(contents, "Layout", Reanchor)
         hooked.layout = true
     end
-    if ns.InstallBulk then ns.InstallBulk() end
-    if ns.InstallTracker then ns.InstallTracker() end
+    if ns.InstallBulk then
+        ns.InstallBulk()
+    end
+    if ns.InstallTracker then
+        ns.InstallTracker()
+    end
     if QuestMapFrame_ResetFilters and not hooked.reset then
         hooksecurefunc("QuestMapFrame_ResetFilters", RestoreHeaders)
         hooked.reset = true
@@ -221,7 +288,9 @@ local function Install()
 end
 
 local function Debug()
-    local p = function(...) print("|cffe6b85cDucks in a Row|r", ...) end
+    local p = function(...)
+        print("|cffe6b85cDucks in a Row|r", ...)
+    end
     p("order:", ORDER_NAMES[db.order] or tostring(db.order), " keep headers:", tostring(db.holdHeaders))
     p("tracked first:", tostring(db.trackedFirst), " open zones on track:", tostring(db.expandTracked))
     p("hooks: layout", tostring(hooked.layout or false), " header reset", tostring(hooked.reset or false))
@@ -230,16 +299,19 @@ local function Debug()
     p("header resets seen:", stats.resets, " headers restored:", stats.headerFixes, " last:", stats.lastFixSkip)
     p("zones held:", #state.headers, " zones opened on track:", stats.zonesOpened)
     local b = ns.bulkMenus
-    if b then p("menus: gear", tostring(b.gear), " header", tostring(b.header)) end
+    if b then
+        p("menus: gear", tostring(b.gear), " header", tostring(b.header))
+    end
     p("tracked:", stats.tracked, " untracked:", stats.untracked, " over the cap:", stats.capped)
     p("drops asked:", stats.dropAsked, " dropped:", stats.dropped, " last:", stats.lastDrop)
-    p("turn-in lines:", tostring(db.showTurnIn), " in:", tostring(db.turnInWhere),
-        " waypoints set:", stats.waypoints)
+    p("turn-in lines:", tostring(db.showTurnIn), " in:", tostring(db.turnInWhere), " waypoints set:", stats.waypoints)
     p("tracker hook:", tostring(ns.trackerHooked or false), " tracker re-renders:", stats.trackerPasses)
 end
 
 local function ResetCounters()
-    for k, v in pairs(COUNTERS) do stats[k] = v end
+    for k, v in pairs(COUNTERS) do
+        stats[k] = v
+    end
     stats.since = date("%Y-%m-%d %H:%M")
 end
 
@@ -247,10 +319,16 @@ SLASH_DUCKSINAROW1 = "/ducks"
 SLASH_DUCKSINAROW2 = "/loglock"
 SlashCmdList.DUCKSINAROW = function(msg)
     msg = strtrim(msg or ""):lower()
-    if msg == "debug" then return Debug() end
-    if msg == "turnin" then return ns.TurnIn and ns.TurnIn.Probe() end
+    if msg == "debug" then
+        return Debug()
+    end
+    if msg == "turnin" then
+        return ns.TurnIn and ns.TurnIn.Probe()
+    end
     if msg == "debug party" and ns.Party then
-        return ns.Party.Debug(function(...) print("|cffe6b85cDucks in a Row|r", ...) end)
+        return ns.Party.Debug(function(...)
+            print("|cffe6b85cDucks in a Row|r", ...)
+        end)
     end
     if msg == "debug reset" then
         ResetCounters()
@@ -274,27 +352,54 @@ events:SetScript("OnEvent", function(_, event, arg1, arg2)
         DucksInARowDB = DucksInARowDB or {}
         DucksInARowCharDB = DucksInARowCharDB or {}
         db, chardb = DucksInARowDB, DucksInARowCharDB
-        for k, v in pairs(DEFAULTS) do if db[k] == nil then db[k] = v end end
-        if not ORDER_NAMES[db.order] then db.order = DEFAULTS.order end
+        for k, v in pairs(DEFAULTS) do
+            if db[k] == nil then
+                db[k] = v
+            end
+        end
+        if not ORDER_NAMES[db.order] then
+            db.order = DEFAULTS.order
+        end
         chardb.headers = chardb.headers or {}
         -- The live table becomes the saved one, keeping counts from before login.
         local saved = chardb.debug or {}
-        for k, v in pairs(stats) do if saved[k] == nil then saved[k] = v end end
-        if saved.since == nil then saved.since = date("%Y-%m-%d %H:%M") end
-        for k in pairs(stats) do stats[k] = nil end
+        for k, v in pairs(stats) do
+            if saved[k] == nil then
+                saved[k] = v
+            end
+        end
+        if saved.since == nil then
+            saved.since = date("%Y-%m-%d %H:%M")
+        end
+        for k in pairs(stats) do
+            stats[k] = nil
+        end
         chardb.debug = saved
         setmetatable(stats, { __index = saved, __newindex = saved })
         SaveHeaders()
         Order.Observe(state, (ReadLog()))
         ns.db, ns.chardb = db, chardb
-        if ns.Party then ns.Party.Init(db) end
-        if ns.BuildOptions then ns.BuildOptions() end
+        if ns.Party then
+            ns.Party.Init(db)
+        end
+        if ns.BuildOptions then
+            ns.BuildOptions()
+        end
         Install()
     elseif event == "ADDON_LOADED" then
-        if db and (arg1 == "Blizzard_UIPanels_Game" or arg1 == "Blizzard_WorldMap" or arg1 == "EllesmereUIQuestTracker") then Install() end
+        if
+            db
+            and (arg1 == "Blizzard_UIPanels_Game" or arg1 == "Blizzard_WorldMap" or arg1 == "EllesmereUIQuestTracker")
+        then
+            Install()
+        end
     elseif event == "QUEST_LOG_UPDATE" then
-        if db then SaveHeaders() end
+        if db then
+            SaveHeaders()
+        end
     elseif event == "QUEST_WATCH_LIST_CHANGED" then
-        if db then OnWatchChanged(arg1, arg2) end
+        if db then
+            OnWatchChanged(arg1, arg2)
+        end
     end
 end)

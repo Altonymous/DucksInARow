@@ -3,15 +3,24 @@ assert(loadfile("PartyLogic.lua"))("DucksInARow", ns)
 local L = ns.PartyLogic
 local fails = 0
 local function eq(a, b, msg)
-    if a ~= b then fails = fails + 1; print("FAIL " .. msg .. ": got " .. tostring(a) .. " want " .. tostring(b)) end
+    if a ~= b then
+        fails = fails + 1
+        print("FAIL " .. msg .. ": got " .. tostring(a) .. " want " .. tostring(b))
+    end
 end
 
 local function m(name, quests, done, extra)
     local q, d = {}, {}
-    for _, id in ipairs(quests) do q[id] = { cannotShare = false, readyToTurnIn = false } end
-    for _, id in ipairs(done or {}) do d[id] = true end
+    for _, id in ipairs(quests) do
+        q[id] = { cannotShare = false, readyToTurnIn = false }
+    end
+    for _, id in ipairs(done or {}) do
+        d[id] = true
+    end
     local r = { name = name, quests = q, done = d }
-    for k, v in pairs(extra or {}) do r[k] = v end
+    for k, v in pairs(extra or {}) do
+        r[k] = v
+    end
     return r
 end
 
@@ -31,7 +40,11 @@ local rowan = m("Rowan", { 1, 2, 3 })
 rowan.quests[3].cannotShare = true
 local lark = m("Lark", { 2 })
 local bram = m("Bram", { 2 }, { 10 })
-local prereq = function(id) if id == 1 then return { 10, 11 } end end
+local prereq = function(id)
+    if id == 1 then
+        return { 10, 11 }
+    end
+end
 lark.done = nil
 local review = L.Review({ rowan, lark, bram }, { [2] = true }, prereq)
 eq(#review, 2, "quest 2 is held by everyone so only 1 and 3 differ")
@@ -55,13 +68,19 @@ eq(L.Signature(heldReview), "1h:Lark+Bram,3:Lark+Bram", "signature changes when 
 eq(table.concat(L.TurnOrder({ lark, bram, rowan }), ","), "Bram,Lark,Rowan", "turn order is by name")
 
 eq(L.ResultLine({ shared = 2, failed = 1, skipped = 0 }), "Shared 2 quests. 1 could not be shared.", "result line")
-eq(L.ResultLine({ shared = 1, failed = 0, skipped = 2 }), "Shared 1 quest. 2 members did not answer.", "result line with skips")
+eq(
+    L.ResultLine({ shared = 1, failed = 0, skipped = 2 }),
+    "Shared 1 quest. 2 members did not answer.",
+    "result line with skips"
+)
 eq(L.ResultLine({ shared = 0, failed = 0, skipped = 0 }), "Nothing to share.", "empty result line")
 eq(L.WhyNot("invalid", "Lost Necklace"), "needs Lost Necklace first", "an invalid share names the earlier quest")
 eq(L.WhyNot("invalid", nil), "cannot take it yet", "an invalid share without known earlier quests")
 eq(L.WhyNot(nil, "A"), "did not take it (declined or full log), or it needs A first", "no answer from the game")
 local titles = { [10] = "A", [11] = "B", [12] = "C" }
-local title = function(id) return titles[id] end
+local title = function(id)
+    return titles[id]
+end
 eq(L.PrereqText({ 10, 11 }, nil, title), "one of: A, B", "any one of")
 eq(L.PrereqText(nil, { 10, 11 }, title), "all of: A, B", "all of")
 eq(L.PrereqText({ 12 }, { 10 }, title), "A; C", "both kinds")
@@ -121,7 +140,11 @@ do
     plain.quests[7].cannotShare = true
     local offers = L.Offers({ me, withAddon, plain }, "Rowan")
     eq(#offers, 3, "three quests others hold that Rowan lacks; the unshareable one is left out")
-    eq(offers[1].questID .. offers[1].from .. tostring(offers[1].plain), "4Larkfalse", "a holder with the addon is asked first")
+    eq(
+        offers[1].questID .. offers[1].from .. tostring(offers[1].plain),
+        "4Larkfalse",
+        "a holder with the addon is asked first"
+    )
     eq(offers[2].from .. tostring(offers[2].plain), "Larkfalse", "quest 5 from Lark")
     eq(offers[3].from .. tostring(offers[3].plain), "Bramtrue", "quest 6 only from Bram, by whisper")
     eq(#L.Offers({ withAddon }, "Rowan"), 0, "no offers when you are not in the list")
@@ -129,5 +152,7 @@ do
     eq(#L.Offers({ finished, withAddon }, "Rowan"), 1, "a quest you finished is not offered")
 end
 
-if fails > 0 then error(fails .. " failures") end
+if fails > 0 then
+    error(fails .. " failures")
+end
 print("all party logic tests passed")

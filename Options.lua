@@ -15,7 +15,11 @@ local function Line(box, a, b, horizontal)
     t:SetColorTexture(0.45, 0.45, 0.45, 0.8)
     t:SetPoint(unpack(a))
     t:SetPoint(unpack(b))
-    if horizontal then t:SetHeight(1) else t:SetWidth(1) end
+    if horizontal then
+        t:SetHeight(1)
+    else
+        t:SetWidth(1)
+    end
     return t
 end
 
@@ -85,11 +89,20 @@ local function Check(box, key, text, note, onChange, parent)
     cb:SetScript("OnClick", function(self)
         local on = self:GetChecked() and true or false
         ns.db[key] = on
-        if onChange then onChange(on) end
-        if ns.OnSettingChanged then ns.OnSettingChanged(key) end
-        for _, f in ipairs(refresh) do f() end
+        if onChange then
+            onChange(on)
+        end
+        if ns.OnSettingChanged then
+            ns.OnSettingChanged(key)
+        end
+        for _, f in ipairs(refresh) do
+            f()
+        end
     end)
-    refresh[#refresh + 1] = function() cb:SetChecked(ns.db[key]); Shade() end
+    refresh[#refresh + 1] = function()
+        cb:SetChecked(ns.db[key])
+        Shade()
+    end
 end
 
 -- notes: value -> text shown under the dropdown, or nil for none.
@@ -102,46 +115,68 @@ local function Dropdown(box, key, text, list, names, notes, parent)
     local note
     local function Set(value)
         ns.db[key] = value
-        if note then note:SetText(notes[value] or "") end
-        if ns.OnSettingChanged then ns.OnSettingChanged(key) end
+        if note then
+            note:SetText(notes[value] or "")
+        end
+        if ns.OnSettingChanged then
+            ns.OnSettingChanged(key)
+        end
     end
     local ok, dd = pcall(CreateFrame, "DropdownButton", nil, box, "WowStyle1DropdownTemplate")
     if ok and dd and dd.SetupMenu then
         dd:SetWidth(200)
         dd:SetupMenu(function(_, root)
             for _, value in ipairs(list) do
-                root:CreateRadio(names[value], function() return ns.db[key] == value end, function() Set(value) end)
+                root:CreateRadio(names[value], function()
+                    return ns.db[key] == value
+                end, function()
+                    Set(value)
+                end)
             end
         end)
-        refresh[#refresh + 1] = function() dd:GenerateMenu() end
+        refresh[#refresh + 1] = function()
+            dd:GenerateMenu()
+        end
     else
         dd = CreateFrame("Button", nil, box, "UIPanelButtonTemplate")
         dd:SetSize(200, 22)
         dd:SetScript("OnClick", function(self)
             local at = 1
-            for i, value in ipairs(list) do if value == ns.db[key] then at = i end end
+            for i, value in ipairs(list) do
+                if value == ns.db[key] then
+                    at = i
+                end
+            end
             Set(list[at % #list + 1])
             self:SetText(names[ns.db[key]])
         end)
-        refresh[#refresh + 1] = function() dd:SetText(names[ns.db[key]]) end
+        refresh[#refresh + 1] = function()
+            dd:SetText(names[ns.db[key]])
+        end
     end
     dd:SetPoint("TOPLEFT", box, "TOPLEFT", CONTROL_X, box.y)
     refresh[#refresh + 1] = function()
         local live = not parent or ns.db[parent]
-        if dd.SetEnabled then dd:SetEnabled(live and true or false) end
+        if dd.SetEnabled then
+            dd:SetEnabled(live and true or false)
+        end
         label:SetFontObject(live and "GameFontHighlight" or "GameFontDisable")
     end
     box.y = box.y - 30
     if notes then
         note = Note(box, x, "", 2)
-        refresh[#refresh + 1] = function() note:SetText(notes[ns.db[key]] or "") end
+        refresh[#refresh + 1] = function()
+            note:SetText(notes[ns.db[key]] or "")
+        end
     else
         box.y = box.y - 4
     end
 end
 
 function ns.BuildOptions()
-    if ns.optionsCategory or not (Settings and Settings.RegisterCanvasLayoutCategory) then return end
+    if ns.optionsCategory or not (Settings and Settings.RegisterCanvasLayoutCategory) then
+        return
+    end
     local panel = CreateFrame("Frame")
     panel.name = "Ducks in a Row"
     local title = panel:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
@@ -158,28 +193,57 @@ function ns.BuildOptions()
     top = CloseBox(box)
 
     box = NewBox(panel, "Zone headers", top)
-    Check(box, "holdHeaders", "Keep zone headers as I left them",
+    Check(
+        box,
+        "holdHeaders",
+        "Keep zone headers as I left them",
         "The game closes every zone not on the map you open. With this on, zones stay open or closed the way you left them.",
-        function(on) if on and ns.SaveHeaders then ns.SaveHeaders() end end)
+        function(on)
+            if on and ns.SaveHeaders then
+                ns.SaveHeaders()
+            end
+        end
+    )
     top = CloseBox(box)
 
     box = NewBox(panel, "Tracked quests", top)
-    Check(box, "expandTracked", "Expand zones with tracked quests",
-        "Opens a zone when you track one of its quests. A zone you close stays closed until you track another quest in it.")
-    Check(box, "trackedFirst", "Sort tracked quests to the top of each zone",
-        "Inside each zone, tracked quests come first, then the rest. Moves the moment you track or untrack a quest.")
+    Check(
+        box,
+        "expandTracked",
+        "Expand zones with tracked quests",
+        "Opens a zone when you track one of its quests. A zone you close stays closed until you track another quest in it."
+    )
+    Check(
+        box,
+        "trackedFirst",
+        "Sort tracked quests to the top of each zone",
+        "Inside each zone, tracked quests come first, then the rest. Moves the moment you track or untrack a quest."
+    )
     top = CloseBox(box)
 
     box = NewBox(panel, "Completed quests", top)
-    Check(box, "showTurnIn", "Show where to turn in completed quests",
-        "The line under a completed quest shows who to see and where. Click it to set a waypoint.")
+    Check(
+        box,
+        "showTurnIn",
+        "Show where to turn in completed quests",
+        "The line under a completed quest shows who to see and where. Click it to set a waypoint."
+    )
     Dropdown(box, "turnInWhere", "Show it in", WHERE_LIST, WHERE_NAMES, nil, "showTurnIn")
-    Check(box, "shareTurnIn", "Share turn-in waypoints with my group",
+    Check(
+        box,
+        "shareTurnIn",
+        "Share turn-in waypoints with my group",
         "Group members running the addon get your waypoint. Starts working once the group messaging library is installed.",
-        nil, "showTurnIn")
+        nil,
+        "showTurnIn"
+    )
     CloseBox(box)
 
-    panel:SetScript("OnShow", function() for _, f in ipairs(refresh) do f() end end)
+    panel:SetScript("OnShow", function()
+        for _, f in ipairs(refresh) do
+            f()
+        end
+    end)
     local category = Settings.RegisterCanvasLayoutCategory(panel, panel.name)
     Settings.RegisterAddOnCategory(category)
     ns.optionsCategory = category

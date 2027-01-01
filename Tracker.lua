@@ -15,25 +15,36 @@ local queued, list = false, nil
 local function TrackerLine(questID)
     local index = C_QuestLog.GetLogIndexForQuestID(questID)
     local text = index and GetQuestLogCompletionText(index)
-        or C_QuestLog.GetNextWaypointText(questID) or QUEST_WATCH_QUEST_READY
+        or C_QuestLog.GetNextWaypointText(questID)
+        or QUEST_WATCH_QUEST_READY
     return "- " .. tostring(text)
 end
 
 local function Hit(row)
     local h = row.ducksHit
-    if h then return h end
+    if h then
+        return h
+    end
     h = CreateFrame("Button", nil, row)
     h:RegisterForClicks("LeftButtonUp")
     h:SetFrameLevel(row:GetFrameLevel() + 6)
-    h:SetScript("OnClick", function(self) TurnIn.SetWaypoint(self.found, self.title) end)
-    h:SetScript("OnEnter", function(self) TurnIn.Tooltip(self, self.found, self.title, self.questID) end)
-    h:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    h:SetScript("OnClick", function(self)
+        TurnIn.SetWaypoint(self.found, self.title)
+    end)
+    h:SetScript("OnEnter", function(self)
+        TurnIn.Tooltip(self, self.found, self.title, self.questID)
+    end)
+    h:SetScript("OnLeave", function()
+        GameTooltip:Hide()
+    end)
     row.ducksHit = h
     return h
 end
 
 local function Rows()
-    if not list then return {} end
+    if not list then
+        return {}
+    end
     return { list:GetChildren() }
 end
 
@@ -45,8 +56,12 @@ local function Fixup()
     local on = TurnIn.Shows("tracker")
     for _, row in ipairs(Rows()) do
         local id = row.kind == "obj" and row.id
-        local fits = id and row:IsShown() and row.text and row.lastH
-            and C_QuestLog.IsComplete(id) and row.lastText == TrackerLine(id)
+        local fits = id
+            and row:IsShown()
+            and row.text
+            and row.lastH
+            and C_QuestLog.IsComplete(id)
+            and row.lastText == TrackerLine(id)
         local found = fits and on and TurnIn.Find(id)
         if found then
             local text = "- " .. TurnIn.Text(found, INDENT)
@@ -77,7 +92,9 @@ local function Fixup()
                     changed = true
                 end
             end
-            if row.ducksHit then row.ducksHit:Hide() end
+            if row.ducksHit then
+                row.ducksHit:Hide()
+            end
         end
     end
     if changed and EllesmereUI.RefreshQuestTrackerRows then
@@ -87,14 +104,20 @@ local function Fixup()
 end
 
 local function OnRow(slot)
-    if not list then list = slot:GetParent() and slot:GetParent():GetParent() end
-    if queued then return end
+    if not list then
+        list = slot:GetParent() and slot:GetParent():GetParent()
+    end
+    if queued then
+        return
+    end
     queued = true
     C_Timer.After(0, Fixup)
 end
 
 function ns.InstallTracker()
-    if ns.trackerHooked or not (EllesmereUI and EllesmereUI.RegisterQuestTrackerRow) then return end
+    if ns.trackerHooked or not (EllesmereUI and EllesmereUI.RegisterQuestTrackerRow) then
+        return
+    end
     ns.trackerHooked = EllesmereUI.RegisterQuestTrackerRow(addonName, OnRow, 0) and true or false
 end
 
@@ -104,4 +127,9 @@ function ns.OnSettingChanged(key)
     end
 end
 
-ns.TrackerTest = { Fixup = Fixup, SetList = function(f) list = f end }
+ns.TrackerTest = {
+    Fixup = Fixup,
+    SetList = function(f)
+        list = f
+    end,
+}

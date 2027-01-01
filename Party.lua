@@ -13,8 +13,11 @@ Party.READ_MAX = 60
 Party.FORGET_DAYS = 30
 
 local SETTINGS = {
-    acceptPartyShares = true, shareMineOnHoldHands = true, autoShareWithListed = true,
-    sayWhyInPartyChat = true, oneClickSharing = false,
+    acceptPartyShares = true,
+    shareMineOnHoldHands = true,
+    autoShareWithListed = true,
+    sayWhyInPartyChat = true,
+    oneClickSharing = false,
 }
 
 local saved
@@ -27,14 +30,20 @@ local listeners = {}
 local stats = { hellos = 0, lists = 0 }
 Party.stats = stats
 
-local function Me() return Comm.Key(UnitName("player")) end
+local function Me()
+    return Comm.Key(UnitName("player"))
+end
 
 local function Units()
     local units = {}
     if IsInRaid() then
-        for i = 1, GetNumGroupMembers() do units[#units + 1] = "raid" .. i end
+        for i = 1, GetNumGroupMembers() do
+            units[#units + 1] = "raid" .. i
+        end
     else
-        for i = 1, GetNumSubgroupMembers() do units[#units + 1] = "party" .. i end
+        for i = 1, GetNumSubgroupMembers() do
+            units[#units + 1] = "party" .. i
+        end
     end
     return units
 end
@@ -43,39 +52,57 @@ function Party.Present()
     local names, me = {}, Me()
     for _, unit in ipairs(Units()) do
         local name = Comm.Key(UnitName(unit))
-        if name and name ~= me then names[name] = unit end
+        if name and name ~= me then
+            names[name] = unit
+        end
     end
     return names
 end
 
-function Party.UnitFor(name) return Party.Present()[name] end
+function Party.UnitFor(name)
+    return Party.Present()[name]
+end
 
-function Party.InGroup() return IsInGroup() end
+function Party.InGroup()
+    return IsInGroup()
+end
 
 local function Connected(unit)
-    if not UnitIsConnected then return true end
+    if not UnitIsConnected then
+        return true
+    end
     local ok, on = pcall(UnitIsConnected, unit)
-    if not ok or (issecretvalue and issecretvalue(on)) then return true end
+    if not ok or (issecretvalue and issecretvalue(on)) then
+        return true
+    end
     return on and true or false
 end
 
 -- The game tells every client which quests the party is on, so this works
 -- without the other player's addon. nil when the game will not say.
 local function UnitOnQuest(unit, questID)
-    if not (C_QuestLog and C_QuestLog.IsUnitOnQuest) then return nil end
+    if not (C_QuestLog and C_QuestLog.IsUnitOnQuest) then
+        return nil
+    end
     local ok, on = pcall(C_QuestLog.IsUnitOnQuest, unit, questID)
-    if not ok or (issecretvalue and issecretvalue(on)) then return nil end
+    if not ok or (issecretvalue and issecretvalue(on)) then
+        return nil
+    end
     return on and true or false
 end
 
-function Party.Settings() return saved.settings end
+function Party.Settings()
+    return saved.settings
+end
 
 function Party.AutoShareOn()
     local present = Party.Present()
     return PartyLogic.AutoApplies(saved.settings.autoShareWithListed, saved.autoShareCharacters, present)
 end
 
-function Party.Held() return saved.uncheckedQuests end
+function Party.Held()
+    return saved.uncheckedQuests
+end
 
 -- This player's own log, in the shape of a party member.
 function Party.Mine()
@@ -96,8 +123,16 @@ function Party.Mine()
     end
     local _, race = UnitRace("player")
     local _, class = UnitClass("player")
-    return { name = Me(), quests = quests, done = myCompleted, auto = Party.AutoShareOn(),
-        level = UnitLevel("player"), race = race, class = class, list = list }
+    return {
+        name = Me(),
+        quests = quests,
+        done = myCompleted,
+        auto = Party.AutoShareOn(),
+        level = UnitLevel("player"),
+        race = race,
+        class = class,
+        list = list,
+    }
 end
 
 local function PlainMember(unit, name, mine)
@@ -120,23 +155,43 @@ local function PlainMember(unit, name, mine)
         blankSince[name] = blankSince[name] or GetTime()
         if GetTime() - blankSince[name] < Party.READ_MAX then
             quests = {}
-            for id, entry in pairs(lastGood[name]) do if mine[id] then quests[id] = entry end end
+            for id, entry in pairs(lastGood[name]) do
+                if mine[id] then
+                    quests[id] = entry
+                end
+            end
         else
-            for id in pairs(mine) do unknown[id] = true end
+            for id in pairs(mine) do
+                unknown[id] = true
+            end
         end
     end
     local _, race = UnitRace(unit)
     local _, class = UnitClass(unit)
-    return { name = name, plain = true, quests = quests, unknown = unknown,
-        level = UnitLevel(unit), race = race, class = class }
+    return {
+        name = name,
+        plain = true,
+        quests = quests,
+        unknown = unknown,
+        level = UnitLevel(unit),
+        race = race,
+        class = class,
+    }
 end
 
 local function GameAnswered(unit, name, mine)
-    if answered[name] then return true end
+    if answered[name] then
+        return true
+    end
     for id in pairs(mine) do
         if UnitOnQuest(unit, id) then
             answered[name] = true
-            Comm.Log(("%s: quest log read %ds after joining"):format(name, math.floor(GetTime() - (firstSeen[name] or GetTime()))))
+            Comm.Log(
+                ("%s: quest log read %ds after joining"):format(
+                    name,
+                    math.floor(GetTime() - (firstSeen[name] or GetTime()))
+                )
+            )
             return true
         end
     end
@@ -145,22 +200,38 @@ end
 
 local function PlainReady(unit, name, mine, now)
     local seen = firstSeen[name]
-    if not seen or now - seen < Party.PLAIN_GRACE then return false end
+    if not seen or now - seen < Party.PLAIN_GRACE then
+        return false
+    end
     return GameAnswered(unit, name, mine) or now - seen >= Party.READ_MAX
 end
 
 local function SavedMember(name, mine)
     local s = saved.members[name]
-    if not (s and s.hasAddon) then return nil end
+    if not (s and s.hasAddon) then
+        return nil
+    end
     completed[name] = completed[name] or Comm.UnpackIDs(s.completedQuestIDsPacked) or {}
     local done = {}
-    for _, id in ipairs(completed[name]) do done[id] = true end
-    local m = { name = name, quests = s.quests, done = done, level = s.level, race = s.race, class = s.class,
-        auto = s.autoShareOn, lastSeenAt = s.lastSeenAt }
+    for _, id in ipairs(completed[name]) do
+        done[id] = true
+    end
+    local m = {
+        name = name,
+        quests = s.quests,
+        done = done,
+        level = s.level,
+        race = s.race,
+        class = s.class,
+        auto = s.autoShareOn,
+        lastSeenAt = s.lastSeenAt,
+    }
     -- A remembered list shows as checking until this session's list lands.
     if not fresh[name] then
         m.unknown = {}
-        for id in pairs(mine) do m.unknown[id] = true end
+        for id in pairs(mine) do
+            m.unknown[id] = true
+        end
     end
     return m
 end
@@ -171,7 +242,9 @@ function Party.Members()
     local mine = Party.Mine()
     local list = { mine }
     local present, names = Party.Present(), {}
-    for name in pairs(present) do names[#names + 1] = name end
+    for name in pairs(present) do
+        names[#names + 1] = name
+    end
     table.sort(names)
     local now = GetTime()
     for _, name in ipairs(names) do
@@ -197,7 +270,9 @@ function Party.Checking()
         local s = saved.members[name]
         if not (s and s.hasAddon) and firstSeen[name] and Connected(unit) then
             mine = mine or Party.Mine().quests
-            if not PlainReady(unit, name, mine, now) then out[#out + 1] = name end
+            if not PlainReady(unit, name, mine, now) then
+                out[#out + 1] = name
+            end
         end
     end
     table.sort(out)
@@ -208,22 +283,30 @@ function Party.Rows(members)
     return PartyLogic.Review(members or Party.Members(), saved.uncheckedQuests, ns.Where and ns.Where.Prereq)
 end
 
-function Party.OnChange(fn) listeners[#listeners + 1] = fn end
+function Party.OnChange(fn)
+    listeners[#listeners + 1] = fn
+end
 
 local pending
 function Party.Changed()
-    if pending then return end
+    if pending then
+        return
+    end
     pending = true
     C_Timer.After(0.2, function()
         pending = false
-        for _, fn in ipairs(listeners) do fn() end
+        for _, fn in ipairs(listeners) do
+            fn()
+        end
     end)
 end
 
 local function Remember(name, fields)
     local s = saved.members[name] or { quests = {}, completedQuestIDsPacked = "" }
     saved.members[name] = s
-    for k, v in pairs(fields) do s[k] = v end
+    for k, v in pairs(fields) do
+        s[k] = v
+    end
     s.lastSeenAt = time()
     return s
 end
@@ -239,13 +322,19 @@ local function SendQuests(force)
     end
     table.sort(parts)
     local signature = table.concat(parts, ",")
-    if signature == lastSent and not force then return end
-    if Comm.Send("questList", { quests = list }) then lastSent = signature end
+    if signature == lastSent and not force then
+        return
+    end
+    if Comm.Send("questList", { quests = list }) then
+        lastSent = signature
+    end
 end
 
 local pendingQuests
 local function ScheduleQuests()
-    if pendingQuests then return end
+    if pendingQuests then
+        return
+    end
     pendingQuests = true
     C_Timer.After(2, function()
         pendingQuests = false
@@ -257,26 +346,48 @@ end
 local function SayHello()
     local _, race = UnitRace("player")
     local _, class = UnitClass("player")
-    Comm.Send("hello", { addonVersion = C_AddOns and C_AddOns.GetAddOnMetadata and C_AddOns.GetAddOnMetadata(addonName, "Version") or "?",
-        level = UnitLevel("player"), race = race or "", class = class or "", autoShareOn = Party.AutoShareOn() })
+    Comm.Send(
+        "hello",
+        {
+            addonVersion = C_AddOns and C_AddOns.GetAddOnMetadata and C_AddOns.GetAddOnMetadata(addonName, "Version")
+                or "?",
+            level = UnitLevel("player"),
+            race = race or "",
+            class = class or "",
+            autoShareOn = Party.AutoShareOn(),
+        }
+    )
     ScheduleQuests()
 end
 
 function Party.AutoChanged()
-    if IsInGroup() then SayHello() end
+    if IsInGroup() then
+        SayHello()
+    end
     Party.Changed()
 end
 
 local function OnHello(name, msg)
     stats.hellos = stats.hellos + 1
     heard[name] = true
-    Remember(name, { hasAddon = true, protocolVersion = msg.protocol, level = msg.level, race = msg.race,
-        class = msg.class, autoShareOn = msg.autoShareOn })
+    Remember(
+        name,
+        {
+            hasAddon = true,
+            protocolVersion = msg.protocol,
+            level = msg.level,
+            race = msg.race,
+            class = msg.class,
+            autoShareOn = msg.autoShareOn,
+        }
+    )
     SendQuests(true)
     if not completedSentTo[name] then
         completedSentTo[name] = true
         local ids = {}
-        for id in pairs(myCompleted) do ids[#ids + 1] = id end
+        for id in pairs(myCompleted) do
+            ids[#ids + 1] = id
+        end
         Comm.Send("completedList", { completedQuestIDsPacked = Comm.PackIDs(ids) })
     end
     Party.Changed()
@@ -295,14 +406,18 @@ end
 
 local function OnCompletedList(name, msg)
     local ids = Comm.UnpackIDs(msg.completedQuestIDsPacked)
-    if not ids then return Comm.Log("Unreadable finished list from " .. name) end
+    if not ids then
+        return Comm.Log("Unreadable finished list from " .. name)
+    end
     Remember(name, { hasAddon = true, completedQuestIDsPacked = msg.completedQuestIDsPacked })
     completed[name] = ids
     Party.Changed()
 end
 
 local function OnCompletedOne(name, msg)
-    local ids = completed[name] or Comm.UnpackIDs(saved.members[name] and saved.members[name].completedQuestIDsPacked) or {}
+    local ids = completed[name]
+        or Comm.UnpackIDs(saved.members[name] and saved.members[name].completedQuestIDsPacked)
+        or {}
     ids[#ids + 1] = msg.questID
     completed[name] = ids
     Remember(name, { completedQuestIDsPacked = Comm.PackIDs(ids) })
@@ -319,7 +434,9 @@ local function TrackArrivals(present)
             C_Timer.After(Party.PLAIN_GRACE + 0.5, Party.Changed)
             C_Timer.After(Party.READ_MAX + 0.5, Party.Changed)
             local s = saved.members[name]
-            if s then s.lastSeenAt = time() end
+            if s then
+                s.lastSeenAt = time()
+            end
         end
     end
     for name in pairs(firstSeen) do
@@ -340,7 +457,9 @@ local function OnRoster()
             Remember(name, { hasAddon = false, level = UnitLevel(unit), race = race, class = class })
         end
     end
-    if IsInGroup() then SayHello() end
+    if IsInGroup() then
+        SayHello()
+    end
     Party.Changed()
 end
 
@@ -357,14 +476,20 @@ end
 local function LoadCompleted()
     myCompleted = {}
     local ids = C_QuestLog.GetAllCompletedQuestIDs and C_QuestLog.GetAllCompletedQuestIDs() or {}
-    for _, id in ipairs(ids) do myCompleted[id] = true end
+    for _, id in ipairs(ids) do
+        myCompleted[id] = true
+    end
 end
 
 function Party.Init(db)
     db.party = db.party or {}
     saved = db.party
     saved.settings = saved.settings or {}
-    for k, v in pairs(SETTINGS) do if saved.settings[k] == nil then saved.settings[k] = v end end
+    for k, v in pairs(SETTINGS) do
+        if saved.settings[k] == nil then
+            saved.settings[k] = v
+        end
+    end
     saved.autoShareCharacters = saved.autoShareCharacters or {}
     saved.uncheckedQuests = saved.uncheckedQuests or {}
     saved.whisperNotices = saved.whisperNotices or {}
@@ -372,28 +497,52 @@ function Party.Init(db)
     Party.Forget()
     LoadCompleted()
     TrackArrivals(Party.Present())
-    if IsInGroup() then SayHello() end
+    if IsInGroup() then
+        SayHello()
+    end
 end
 
 function Party.Debug(p)
     local present = Party.Present()
     local names = {}
-    for name in pairs(saved.members) do names[#names + 1] = name end
+    for name in pairs(saved.members) do
+        names[#names + 1] = name
+    end
     table.sort(names)
-    p("in group:", tostring(IsInGroup()), " remembered:", #names, " hellos heard:", stats.hellos, " lists heard:", stats.lists)
+    p(
+        "in group:",
+        tostring(IsInGroup()),
+        " remembered:",
+        #names,
+        " hellos heard:",
+        stats.hellos,
+        " lists heard:",
+        stats.lists
+    )
     for _, name in ipairs(names) do
         local s = saved.members[name]
         local count = 0
-        for _ in pairs(s.quests or {}) do count = count + 1 end
-        p(("%s: %s, %s, %d quests, %d finished, last seen %s%s"):format(name,
-            s.hasAddon and "addon" or "no addon", present[name] and "here" or "away", count,
-            #(completed[name] or Comm.UnpackIDs(s.completedQuestIDsPacked) or {}),
-            date("%Y-%m-%d", s.lastSeenAt or 0), fresh[name] and ", list fresh" or ""))
+        for _ in pairs(s.quests or {}) do
+            count = count + 1
+        end
+        p(
+            ("%s: %s, %s, %d quests, %d finished, last seen %s%s"):format(
+                name,
+                s.hasAddon and "addon" or "no addon",
+                present[name] and "here" or "away",
+                count,
+                #(completed[name] or Comm.UnpackIDs(s.completedQuestIDsPacked) or {}),
+                date("%Y-%m-%d", s.lastSeenAt or 0),
+                fresh[name] and ", list fresh" or ""
+            )
+        )
     end
     local rows = Party.Rows()
     p("quests someone lacks:", #rows, " can be sent now:", ns.PartyLogic.ShareCount(rows))
     local checking = Party.Checking()
-    if #checking > 0 then p("still reading:", table.concat(checking, ", ")) end
+    if #checking > 0 then
+        p("still reading:", table.concat(checking, ", "))
+    end
     Comm.Debug(p)
 end
 
@@ -407,17 +556,23 @@ for _, e in ipairs({ "GROUP_ROSTER_UPDATE", "QUEST_LOG_UPDATE", "QUEST_TURNED_IN
     events:RegisterEvent(e)
 end
 events:SetScript("OnEvent", function(_, event, arg1)
-    if not saved then return end
+    if not saved then
+        return
+    end
     if event == "GROUP_ROSTER_UPDATE" then
         OnRoster()
     elseif event == "QUEST_LOG_UPDATE" then
-        if IsInGroup() then ScheduleQuests() end
+        if IsInGroup() then
+            ScheduleQuests()
+        end
     elseif event == "QUEST_TURNED_IN" then
         if arg1 then
             myCompleted[arg1] = true
             Comm.Send("completedOne", { questID = arg1 })
         end
-        if IsInGroup() then ScheduleQuests() end
+        if IsInGroup() then
+            ScheduleQuests()
+        end
     elseif event == "UNIT_QUEST_LOG_CHANGED" then
         Party.Changed()
     end
@@ -426,5 +581,7 @@ end)
 -- The game may fill in the party's quest data without an event this addon
 -- hears, so look again while anyone is still being read.
 C_Timer.NewTicker(2, function()
-    if saved and IsInGroup() and #Party.Checking() > 0 then Party.Changed() end
+    if saved and IsInGroup() and #Party.Checking() > 0 then
+        Party.Changed()
+    end
 end)
