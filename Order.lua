@@ -4,11 +4,6 @@ ns = ns or {}
 local Order = {}
 ns.Order = Order
 
--- known: keys in the held order. current: keys in the game's order now.
--- Keys gone from current drop out; a new key goes after the nearest key
--- above it in current that is already held, else before the nearest one
--- below it, else last. New keys are met in current's order, so a run of them
--- keeps the game's order, and the first pass takes current whole.
 function Order.Hold(known, current)
     local present = {}
     for _, key in ipairs(current) do
@@ -57,9 +52,6 @@ function Order.NewState()
     return { headers = {}, quests = {} }
 end
 
--- entries: the whole quest log in the game's order, each
--- { isHeader = bool, title = string, questID = number }. Quests before any
--- header sit under the "" header.
 function Order.Observe(state, entries)
     local titles, ids, current = {}, {}, ""
     ids[current] = {}
@@ -98,12 +90,6 @@ local function Lower(s)
     return string.lower(s or "")
 end
 
--- blocks: shown rows in the game's order, each
--- { title = string, header = row or nil, quests = { { questID, title, row } } }.
--- Returns the rows in the order to show: each block's header, then its
--- quests. A block or quest the state has not seen keeps its place after the
--- ones it has. first: questID -> true for quests that lead their zone, each
--- part still in the mode's order.
 function Order.Arrange(state, mode, blocks, first)
     local sorted = {}
     for i, b in ipairs(blocks) do
@@ -177,10 +163,6 @@ function Order.Arrange(state, mode, blocks, first)
     return rows
 end
 
--- Collapsed state per header title, held against the game's reset when the
--- map opens. saved: title -> true (collapsed) / false (open). Returns the
--- headers whose state must change, as { title, collapse } pairs. A header
--- never seen is left open, the game's own state for a new zone.
 function Order.HeaderFixes(saved, headers)
     local fixes = {}
     for _, h in ipairs(headers) do

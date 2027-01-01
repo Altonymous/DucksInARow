@@ -4,8 +4,6 @@ local stats = ns.stats
 local TurnIn = {}
 ns.TurnIn = TurnIn
 
--- The quest database is read through its versioned entry point; 8 is the
--- contract this file was written against.
 local CONTRACT = 8
 local lib
 local function Database()
@@ -28,7 +26,6 @@ local function MapForArea(areaID)
         local db = Database()
         local zones = db and db.Support and db.Support.Get and db.Support.Get("ZoneDB")
         local raw = zones and zones.private and zones.private.areaIdToUiMapId
-        -- The table ships as source text, loaded on first use.
         if type(raw) == "string" then
             local chunk = loadstring(raw)
             local ok, t = pcall(chunk or error)
@@ -48,8 +45,6 @@ local function Get(entity, id, key)
     end
 end
 
--- The quest's finisher from the database: name and every spawn as
--- { mapID, x, y } with x, y from 0 to 1.
 local function Finisher(questID)
     local db = Database()
     if not db then
@@ -101,9 +96,6 @@ end
 
 local cache = {}
 
--- Where a completed quest is handed in, or nil when nothing knows.
--- The game's own map spot comes first; the database names the finisher and
--- fills the spot when the game has none.
 function TurnIn.Find(questID)
     if cache[questID] ~= nil then
         return cache[questID] or nil
@@ -134,8 +126,6 @@ function TurnIn.Find(questID)
     return found or nil
 end
 
--- indent: put before the later lines, so they line up under the first's text.
--- Coordinates stays the last line: only it takes the waypoint click.
 local SUB = "   "
 function TurnIn.Text(found, indent)
     local pad = (indent or "") .. SUB
@@ -147,8 +137,6 @@ function TurnIn.Text(found, indent)
     return table.concat(lines, "\n")
 end
 
--- Puts a click area over the last line of fs. A long zone or NPC name can
--- wrap, so the line height comes from the font when the client says it.
 function TurnIn.PlaceOnLastLine(h, fs)
     local full = fs:GetStringHeight()
     local one = fs.GetLineHeight and fs:GetLineHeight()
@@ -204,8 +192,6 @@ function TurnIn.SetWaypoint(found, title)
     end
 end
 
--- Ducks in a Row's own click areas over the turn-in lines; the game's rows only
--- get new text and height through their methods.
 local hits = {}
 local used = 0
 
@@ -240,8 +226,6 @@ function TurnIn.Clear()
 end
 ns.TurnInClear = TurnIn.Clear
 
--- Rewrites the turn-in line of each completed quest among rows. Returns true
--- when a row grew, so the caller re-spaces the rows below it.
 function TurnIn.Apply(rows)
     if not TurnIn.Shows("log") then
         return false
@@ -284,7 +268,6 @@ function TurnIn.Apply(rows)
 end
 ns.TurnInApply = TurnIn.Apply
 
--- A quest that leaves the log may come back with another finisher.
 local events = CreateFrame("Frame")
 events:RegisterEvent("QUEST_REMOVED")
 events:RegisterEvent("QUEST_ACCEPTED")
@@ -294,7 +277,6 @@ events:SetScript("OnEvent", function(_, _, questID)
     end
 end)
 
--- What every source gives for each completed quest, for checking a client.
 function TurnIn.Probe()
     local p = function(...)
         print("|cffe6b85cDucks in a Row|r", ...)

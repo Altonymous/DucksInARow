@@ -1,4 +1,3 @@
--- Stubbed game for Bulk.lua: a log, watches, abandon calls and the menu API.
 local log = {
     { isHeader = true, title = "Arathi Highlands" },
     { questID = 11, title = "Sigil of Strom", difficultyLevel = 37 },
@@ -77,7 +76,6 @@ C_Timer = {
 }
 print = function() end
 
--- Frames: just enough for the confirm window.
 local function Obj()
     local o = {}
     setmetatable(o, {

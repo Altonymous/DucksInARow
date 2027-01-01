@@ -29,10 +29,11 @@ eq(
     "a group of one is no group; missing tag IDs match nothing"
 )
 
-local by = G.Collect(
-    { { questID = 1, difficulty = 2 }, { questID = 2, difficulty = 2, isElite = true }, { questID = 3, difficulty = 1 } },
-    tags
-)
+local by = G.Collect({
+    { questID = 1, difficulty = 2 },
+    { questID = 2, difficulty = 2, isElite = true },
+    { questID = 3, difficulty = 1 },
+}, tags)
 local ids = function(l)
     local t = {}
     for i, q in ipairs(l) do

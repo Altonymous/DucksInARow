@@ -1,4 +1,3 @@
--- Stubbed tracker rows (kind, id, text, lastText, lastH) and its public hooks.
 C_QuestLog = {
     IsComplete = function(id)
         return id == 11
@@ -72,7 +71,6 @@ CreateFrame = function()
     return Obj()
 end
 
--- Text height: 14 per line.
 local function Text(t)
     return {
         t = t,

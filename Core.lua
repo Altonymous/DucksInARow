@@ -13,7 +13,6 @@ local DEFAULTS = {
 local ORDER_NAMES = { steady = "Steady", alpha = "Alphabetical", game = "Game's own" }
 ns.ORDER_NAMES = ORDER_NAMES
 
--- Saved per character so the counts outlive a /reload.
 local COUNTERS = {
     passes = 0,
     moved = 0,
@@ -41,9 +40,6 @@ for k, v in pairs(COUNTERS) do
 end
 ns.stats = stats
 
--- QuestMapFrame.lua's gap above a row in a plain zone section, by the type
--- of the row before it and its own (QuestLogQuests_UpdateButtonSpacing):
--- GAP[before][row]. A moved row takes the gap of its new neighbour.
 local GAP = {
     Header = { Header = 6, Quest = 2 },
     Quest = { Header = 4, Quest = -3 },
@@ -82,10 +78,6 @@ local function Skip(reason)
     stats.lastSkip = reason
 end
 
--- Only rows after the separator (the plain zones) move: campaign rows and the
--- zone story header above it keep the game's place. Rows are moved with
--- SetPoint alone, never by writing layoutIndex or any other key on the
--- game's frames, since the World Map refresh reads those from secure code.
 local function Reanchor(contents)
     stats.passes = stats.passes + 1
     local scroll = QuestScrollFrame
@@ -119,9 +111,6 @@ local function Reanchor(contents)
         end
     end
 
-    -- Each row's top, walked as VerticalLayoutMixin walks them, from the
-    -- first row's place: the first row takes that slot's gap, later rows the
-    -- gap of their new neighbour.
     local spacing = contents.spacing or 0
     local _, _, _, _, firstY = rows[1]:GetPoint(1)
     local function Tops(list, gapOf)
@@ -137,7 +126,6 @@ local function Reanchor(contents)
         end
         return tops, top
     end
-    -- Measured before a turn-in line can make a row taller.
     local _, oldBottom = Tops(rows, function(_, _, pad)
         return pad
     end)
@@ -209,9 +197,6 @@ local function SaveHeaders()
     end
 end
 
--- Runs right after the game's own reset of the headers (QuestMapFrame_ResetFilters,
--- each time the map's quest log refreshes), so the redraw that follows already
--- shows the headers as the player left them.
 local function RestoreHeaders()
     stats.resets = stats.resets + 1
     if not db.holdHeaders then
@@ -225,7 +210,6 @@ local function RestoreHeaders()
         return
     end
     for _, fix in ipairs(fixes) do
-        -- Indexes are found again for each fix: a collapse may renumber the log.
         local _, now = ReadLog()
         for _, h in ipairs(now) do
             if h.title == fix.title and h.isCollapsed ~= fix.collapse then
@@ -244,8 +228,6 @@ end
 
 ns.SaveHeaders = SaveHeaders
 
--- Opened a frame later, not inside the watch event: a bulk track or the
--- game's header Track all is still walking the log by index then.
 local toOpen = {}
 local function OpenTrackedZones()
     for questID in pairs(toOpen) do
@@ -361,7 +343,6 @@ events:SetScript("OnEvent", function(_, event, arg1, arg2)
             db.order = DEFAULTS.order
         end
         chardb.headers = chardb.headers or {}
-        -- The live table becomes the saved one, keeping counts from before login.
         local saved = chardb.debug or {}
         for k, v in pairs(stats) do
             if saved[k] == nil then

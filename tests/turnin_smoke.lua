@@ -1,4 +1,3 @@
--- Stubbed game and quest database for TurnIn.lua.
 local complete = { [11] = true, [12] = true, [13] = true }
 C_QuestLog = {
     IsComplete = function(id)
@@ -61,7 +60,6 @@ GameTooltip = setmetatable({}, {
     end,
 })
 
--- The quest database: quest 12 has no game spot, so its finisher's spawn is used.
 local function Entity(rows)
     return {
         Get = function(id, key)
@@ -147,7 +145,6 @@ CreateFrame = function(kind)
     return o
 end
 
--- A text line whose height follows its text: 12 per 30 characters.
 local function Line(questID)
     local line = Obj("line")
     line.questID, line.h = questID, 12

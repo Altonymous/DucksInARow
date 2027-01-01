@@ -12,8 +12,6 @@ local Serializer = LibStub("AceSerializer-3.0")
 local receiver = {}
 AceComm:Embed(receiver)
 
--- Fields every kind must carry, by type. A message missing one, or with the
--- wrong type, is dropped whole so no handler ever sees half a message.
 local QUEST_ENTRY = { questID = "number", cannotShare = "boolean", readyToTurnIn = "boolean" }
 Comm.KINDS = {
     hello = { addonVersion = "string", level = "number", race = "string", class = "string", autoShareOn = "boolean" },
@@ -29,17 +27,12 @@ Comm.KINDS = {
     turnInWaypoint = { questID = "number", uiMapID = "number", x = "number", y = "number", npcName = "string" },
 }
 
--- The finished-quest list of a long-played character runs to thousands, so it
--- goes at bulk priority and never holds up sharing.
 local PRIORITY = { completedList = "BULK" }
 
 local handlers = {}
 local stats = { sent = 0, received = 0, rejected = 0, lastReject = "none yet" }
 Comm.stats = stats
 
--- Forever names have two parts. Units give only the first ("Coding"), while
--- addon messages are signed with both ("Coding Horror"), so members are
--- matched on the first part.
 function Comm.Key(name)
     if not name then
         return nil
@@ -155,7 +148,6 @@ function receiver:OnCommReceived(prefix, text, _, sender)
 end
 receiver:RegisterComm(Comm.PREFIX)
 
--- Sorted IDs as base-36 gaps: "1o,2k" is 60, then 60 + 92.
 local DIGITS = "0123456789abcdefghijklmnopqrstuvwxyz"
 local function Base36(n)
     if n == 0 then

@@ -28,8 +28,6 @@ local function Quest(info, header)
     }
 end
 
--- The quests the log lists (not tasks, not hidden ones), in log order. With
--- headerIndex, only the quests under that header.
 local function LogQuests(headerIndex)
     local list, header = {}, ""
     local first = headerIndex and headerIndex + 1 or 1
@@ -98,8 +96,6 @@ local function Untrack(list)
     end
 end
 
--- Highlights: frames of our own over the log's rows, so nothing is written
--- on the game's pooled rows.
 local marks = {}
 local function Highlight(list)
     for _, m in ipairs(marks) do
@@ -165,8 +161,6 @@ local function DropTicked()
         pending[id] = batch
     end
     stats.lastDrop = ("0 of %d dropped, waiting on the game"):format(#ids)
-    -- Drops are counted as the game removes each quest (QUEST_REMOVED); this
-    -- only reports the ones it still has after a while.
     C_Timer.After(5, function()
         for _, id in ipairs(ids) do
             if pending[id] == batch then
@@ -329,8 +323,6 @@ local function AddActions(sub, list, label, dropText)
     end)
 end
 
--- One button per quest group, each opening Track all / Untrack all / Drop
--- all for the group's quests in list.
 local function AddGroups(root, list, menuRoot)
     menuRoot = menuRoot or root
     local released = menuRoot.AddMenuReleasedCallback
@@ -355,8 +347,6 @@ local function AddGroups(root, list, menuRoot)
                     sub:SetOnEnter(function()
                         Highlight(group)
                     end)
-                    -- Moving into the group's own submenu leaves its row, so the
-                    -- glow is cleared when the menu closes, where the menu says so.
                     if not released then
                         sub:SetOnLeave(function()
                             Highlight(nil)

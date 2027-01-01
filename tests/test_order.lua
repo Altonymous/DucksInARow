@@ -79,14 +79,11 @@ eq(
     "an unseen zone goes after the held ones"
 )
 
-local fixes = Order.HeaderFixes(
-    { Elwynn = false, Westfall = true },
-    {
-        { title = "Elwynn", isCollapsed = true },
-        { title = "Westfall", isCollapsed = true },
-        { title = "Duskwood", isCollapsed = true },
-    }
-)
+local fixes = Order.HeaderFixes({ Elwynn = false, Westfall = true }, {
+    { title = "Elwynn", isCollapsed = true },
+    { title = "Westfall", isCollapsed = true },
+    { title = "Duskwood", isCollapsed = true },
+})
 local got = {}
 for _, f in ipairs(fixes) do
     got[#got + 1] = f.title .. "=" .. tostring(f.collapse)

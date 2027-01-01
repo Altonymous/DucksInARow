@@ -2,16 +2,10 @@ local addonName, ns = ...
 local TurnIn = ns.TurnIn
 local stats = ns.stats
 
--- The quest tracker's turn-in line. The tracker draws its own rows; its
--- public row hook only says a render ran. After each render the line under a
--- completed quest gets the turn-in text and height through the row's own
--- fields, then one more render lays the rows out at that height. Anything
--- unexpected leaves the tracker's own line.
 local INDENT = "   "
 local touched = {}
 local queued, list = false, nil
 
--- What the tracker writes under a completed quest, so only that row is changed.
 local function TrackerLine(questID)
     local index = C_QuestLog.GetLogIndexForQuestID(questID)
     local text = index and GetQuestLogCompletionText(index)
@@ -48,8 +42,6 @@ local function Rows()
     return { list:GetChildren() }
 end
 
--- row.lastText is the text the tracker last gave the row; it stays the
--- tracker's own line while Ducks in a Row shows its text there.
 local function Fixup()
     queued = false
     local changed = false
@@ -69,8 +61,6 @@ local function Fixup()
                 row.text:SetText(text)
                 local h = math.ceil(row.text:GetStringHeight())
                 if h > 0 and h ~= row.lastH then
-                    -- The tracker skips measuring a row whose text it gave
-                    -- last time, so the next render keeps this height.
                     row.lastH = h
                     row:SetHeight(h)
                     changed = true
@@ -87,7 +77,6 @@ local function Fixup()
             if touched[row] then
                 touched[row] = nil
                 if fits then
-                    -- Still the tracker's turn-in row: make it draw its own line again.
                     row.lastText = nil
                     changed = true
                 end

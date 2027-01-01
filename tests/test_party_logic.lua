@@ -86,7 +86,6 @@ eq(L.PrereqText(nil, { 10, 11 }, title), "all of: A, B", "all of")
 eq(L.PrereqText({ 12 }, { 10 }, title), "A; C", "both kinds")
 eq(L.PrereqText({}, {}, title), nil, "none")
 
--- Faces: overlays on members who lack the quest.
 eq(L.Face(lark, review[1]), "lock", "Lark needs the earlier quest")
 eq(L.Face(bram, review[1]), "miss", "Bram can be sent it")
 eq(L.Face(lark, review[2]), "noshare", "the game will not share quest 3")

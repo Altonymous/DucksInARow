@@ -1,5 +1,3 @@
--- Stubbed game with a party of Lark (has the addon) and Bram (does not).
--- Comm.lua runs on a stubbed AceComm that records what is sent.
 local function check(ok, what)
     if not ok then
         error("FAILED: " .. what, 2)
@@ -124,7 +122,6 @@ local function Fire(event, ...)
     end
 end
 
--- Stubbed Ace libraries: messages pass as table references.
 local sent, receiver = {}, nil
 local store = {}
 LibStub = function(name)
@@ -213,7 +210,6 @@ local mine = Party.Mine()
 check(mine.quests[83].cannotShare == true and mine.quests[65].readyToTurnIn == true, "my own log read with its flags")
 check(mine.done[60] and mine.race == "Human" and mine.class == "WARRIOR", "my finished quests, race and class")
 
--- Lark and Bram join.
 grouped = true
 Join("party1", { name = "Lark", level = 11, race = "NightElf", class = "DRUID", on = {} })
 Join("party2", { name = "Bram", level = 12, race = "Dwarf", class = "HUNTER" })
@@ -261,7 +257,6 @@ check(
 )
 check(db.party.members.Lark.level == 11 and db.party.members.Lark.lastSeenAt == clock, "saved with when she was seen")
 
--- Bram has no addon: judged after the grace, once the game says he is on something.
 check(Find(Party.Members(), "Bram") == nil, "Bram is not judged during the grace")
 now = now + 9
 units.party2.on = { [83] = true }
@@ -289,7 +284,6 @@ db.party.uncheckedQuests[65] = nil
 Fire("QUEST_TURNED_IN", 65)
 check(#Sent("completedOne") == 1 and Sent("completedOne")[1].questID == 65, "turning in tells the party")
 
--- Lark leaves and comes back: her remembered list shows at once, as checking.
 units.party1 = nil
 Fire("GROUP_ROSTER_UPDATE")
 check(Find(Party.Members(), "Lark") == nil, "gone after leaving")

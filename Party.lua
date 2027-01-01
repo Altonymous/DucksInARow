@@ -4,11 +4,7 @@ local Comm, PartyLogic = ns.Comm, ns.PartyLogic
 local Party = {}
 ns.Party = Party
 
--- A member who has said nothing this long after joining is taken to have no addon.
 Party.PLAIN_GRACE = 8
--- After a reload or a join the game answers "not on it" for every quest until
--- the party's quest data arrives, so a member without the addon is still being
--- read until it says yes once, or this long passes.
 Party.READ_MAX = 60
 Party.FORGET_DAYS = 30
 
@@ -21,7 +17,6 @@ local SETTINGS = {
 }
 
 local saved
--- Members heard from this session; saved members not yet heard are stale.
 local fresh, heard, completed = {}, {}, {}
 local firstSeen, answered, lastGood, blankSince = {}, {}, {}, {}
 local completedSentTo = {}
@@ -78,8 +73,6 @@ local function Connected(unit)
     return on and true or false
 end
 
--- The game tells every client which quests the party is on, so this works
--- without the other player's addon. nil when the game will not say.
 local function UnitOnQuest(unit, questID)
     if not (C_QuestLog and C_QuestLog.IsUnitOnQuest) then
         return nil
@@ -104,7 +97,6 @@ function Party.Held()
     return saved.uncheckedQuests
 end
 
--- This player's own log, in the shape of a party member.
 function Party.Mine()
     local quests, list = {}, {}
     local pushable = C_QuestLog.IsPushableQuest
@@ -146,9 +138,6 @@ local function PlainMember(unit, name, mine)
             unknown[id] = true
         end
     end
-    -- The game's party quest data also goes blank for a while, such as right
-    -- after a share: every answer is "no". A blank read keeps the last good one
-    -- for up to READ_MAX, then shows as checking.
     if any then
         lastGood[name], blankSince[name] = quests, nil
     elseif answered[name] and lastGood[name] then
@@ -226,7 +215,6 @@ local function SavedMember(name, mine)
         auto = s.autoShareOn,
         lastSeenAt = s.lastSeenAt,
     }
-    -- A remembered list shows as checking until this session's list lands.
     if not fresh[name] then
         m.unknown = {}
         for id in pairs(mine) do
@@ -236,8 +224,6 @@ local function SavedMember(name, mine)
     return m
 end
 
--- Me first, then everyone present, by name: from their addon's list, their
--- remembered list, or the game's reading when they have no addon.
 function Party.Members()
     local mine = Party.Mine()
     local list = { mine }
@@ -249,8 +235,6 @@ function Party.Members()
     local now = GetTime()
     for _, name in ipairs(names) do
         local unit = present[name]
-        -- A remembered member who stays silent may have dropped the addon,
-        -- so after READ_MAX the game's reading takes over.
         local waited = now - (firstSeen[name] or now)
         local m = (heard[name] or waited < Party.READ_MAX) and SavedMember(name, mine.quests)
         if m then
@@ -263,7 +247,6 @@ function Party.Members()
     return list
 end
 
--- Members still being read: no addon heard yet, and not yet judged without one.
 function Party.Checking()
     local out, now, mine = {}, GetTime(), nil
     for name, unit in pairs(Party.Present()) do
@@ -311,8 +294,6 @@ local function Remember(name, fields)
     return s
 end
 
--- QUEST_LOG_UPDATE fires constantly, so an unchanged list is not sent again
--- unless someone new needs it.
 local lastSent
 local function SendQuests(force)
     local list = Party.Mine().list
@@ -346,17 +327,14 @@ end
 local function SayHello()
     local _, race = UnitRace("player")
     local _, class = UnitClass("player")
-    Comm.Send(
-        "hello",
-        {
-            addonVersion = C_AddOns and C_AddOns.GetAddOnMetadata and C_AddOns.GetAddOnMetadata(addonName, "Version")
-                or "?",
-            level = UnitLevel("player"),
-            race = race or "",
-            class = class or "",
-            autoShareOn = Party.AutoShareOn(),
-        }
-    )
+    Comm.Send("hello", {
+        addonVersion = C_AddOns and C_AddOns.GetAddOnMetadata and C_AddOns.GetAddOnMetadata(addonName, "Version")
+            or "?",
+        level = UnitLevel("player"),
+        race = race or "",
+        class = class or "",
+        autoShareOn = Party.AutoShareOn(),
+    })
     ScheduleQuests()
 end
 
@@ -370,17 +348,14 @@ end
 local function OnHello(name, msg)
     stats.hellos = stats.hellos + 1
     heard[name] = true
-    Remember(
-        name,
-        {
-            hasAddon = true,
-            protocolVersion = msg.protocol,
-            level = msg.level,
-            race = msg.race,
-            class = msg.class,
-            autoShareOn = msg.autoShareOn,
-        }
-    )
+    Remember(name, {
+        hasAddon = true,
+        protocolVersion = msg.protocol,
+        level = msg.level,
+        race = msg.race,
+        class = msg.class,
+        autoShareOn = msg.autoShareOn,
+    })
     SendQuests(true)
     if not completedSentTo[name] then
         completedSentTo[name] = true
@@ -424,8 +399,6 @@ local function OnCompletedOne(name, msg)
     Party.Changed()
 end
 
--- Starts each newcomer's grace clock, so a quiet member is only taken to have
--- no addon once their addon has had time to answer.
 local function TrackArrivals(present)
     local now = GetTime()
     for name in pairs(present) do
@@ -578,8 +551,6 @@ events:SetScript("OnEvent", function(_, event, arg1)
     end
 end)
 
--- The game may fill in the party's quest data without an event this addon
--- hears, so look again while anyone is still being read.
 C_Timer.NewTicker(2, function()
     if saved and IsInGroup() and #Party.Checking() > 0 then
         Party.Changed()

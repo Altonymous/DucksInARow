@@ -23,8 +23,6 @@ local function Line(box, a, b, horizontal)
     return t
 end
 
--- The title sits in a gap in the top border, so the box needs no mask
--- over the settings panel's own background.
 local function NewBox(panel, title, top)
     local box = CreateFrame("Frame", nil, panel)
     box:SetPoint("TOPLEFT", panel, "TOPLEFT", PAD, top)
@@ -57,7 +55,6 @@ local function Note(box, x, text, lines)
     n:SetJustifyH("LEFT")
     n:SetJustifyV("TOP")
     n:SetTextColor(0.7, 0.7, 0.7)
-    -- A fixed height, so a longer note never pushes the boxes below it.
     n:SetHeight(14 * lines)
     n:SetText(text)
     box.y = box.y - 14 * lines - 8
@@ -68,8 +65,6 @@ local refresh = {}
 
 local INDENT = 24
 
--- parent: the key this setting depends on. A dependent setting sits indented
--- under it and greys out, never hides, while the parent is off.
 local function Check(box, key, text, note, onChange, parent)
     local x = INSET + (parent and INDENT or 0)
     local cb = CreateFrame("CheckButton", nil, box, "UICheckButtonTemplate")
@@ -105,8 +100,6 @@ local function Check(box, key, text, note, onChange, parent)
     end
 end
 
--- notes: value -> text shown under the dropdown, or nil for none.
--- parent: as for Check.
 local function Dropdown(box, key, text, list, names, notes, parent)
     local x = INSET + (parent and INDENT or 0)
     local label = box:CreateFontString(nil, "OVERLAY", "GameFontHighlight")

@@ -2,15 +2,6 @@ local _, ns = ...
 local PartyLogic = {}
 ns.PartyLogic = PartyLogic
 
--- No game calls in this file, so every rule is tested outside the game.
---
--- A member: { name, quests = { [questID] = { cannotShare, readyToTurnIn } },
---   done = { [questID] = true } or nil when not known, plain = true when the
---   member has no addon, auto = true when their auto-share is on for this
---   party, unknown = { [questID] = true } while the game has not answered,
---   level }.
-
--- A member who already finished a quest never counts as lacking it.
 function PartyLogic.Diff(members)
     local seen, order = {}, {}
     for _, m in ipairs(members) do
@@ -39,9 +30,6 @@ function PartyLogic.Diff(members)
     return rows
 end
 
--- prereq(questID) returns the quests of which any one (single) or all (group)
--- must be done first. Returns the ones the member still has to finish; none
--- when they are free to take it or nothing is known.
 local function MissingPrereqs(member, questID, prereq)
     local missing = {}
     if not prereq or not member.done then
@@ -72,7 +60,6 @@ local function MissingPrereqs(member, questID, prereq)
     return missing
 end
 
--- "A", "one of: A, B" or "all of: A, B"; nil when the quest needs none first.
 function PartyLogic.PrereqText(single, group, title)
     local function Names(ids)
         local out = {}
@@ -111,8 +98,6 @@ local WHY = {
     refused = "turned it down",
 }
 
--- Why a share did not land. kind is what the game said, or nil when it said
--- nothing; needs is PrereqText or nil.
 function PartyLogic.WhyNot(kind, needs)
     local why = WHY[kind]
     if why then
@@ -132,9 +117,6 @@ local function Find(members, name)
     end
 end
 
--- Every quest someone lacks, with what can be done about it: "share" (a
--- holder with the addon can send it), "chain" (everyone lacking it needs an
--- earlier quest first) or "noshare". held: quests marked "Don't share".
 function PartyLogic.Review(members, held, prereq)
     local rows = PartyLogic.Diff(members)
     for _, row in ipairs(rows) do
@@ -169,7 +151,6 @@ function PartyLogic.Review(members, held, prereq)
     return rows
 end
 
--- Changes whenever who-lacks-what changes, so the screen redraws only then.
 function PartyLogic.Signature(rows)
     local parts = {}
     for _, row in ipairs(rows) do
@@ -178,8 +159,6 @@ function PartyLogic.Signature(rows)
     return table.concat(parts, ",")
 end
 
--- The quests this member sends, lowest ID first so the early steps of a
--- chain arrive first.
 function PartyLogic.MyShares(rows, me)
     local list = {}
     for _, row in ipairs(rows) do
@@ -190,7 +169,6 @@ function PartyLogic.MyShares(rows, me)
     return list
 end
 
--- The Hold Hands button's number: quests someone lacks that can be sent now.
 function PartyLogic.ShareCount(rows)
     local n = 0
     for _, row in ipairs(rows) do
@@ -201,7 +179,6 @@ function PartyLogic.ShareCount(rows)
     return n
 end
 
--- Members without the addon never take a turn: they cannot answer one.
 function PartyLogic.TurnOrder(members)
     local names = {}
     for _, m in ipairs(members) do
@@ -213,9 +190,6 @@ function PartyLogic.TurnOrder(members)
     return names
 end
 
--- Who starts an automatic session: the first member by name whose auto-share
--- is on for this party and who has a quest to send. Every member's addon works
--- this out the same way, so only one starts it.
 function PartyLogic.AutoStarter(rows, members)
     local auto = {}
     for _, m in ipairs(members) do
@@ -231,7 +205,6 @@ function PartyLogic.AutoStarter(rows, members)
     return first
 end
 
--- Auto-share is on for this party when one of the listed characters is in it.
 function PartyLogic.AutoApplies(enabled, listed, present)
     if not enabled then
         return false
@@ -265,15 +238,11 @@ function PartyLogic.ResultLine(r)
     return table.concat(parts, " ")
 end
 
--- A quest this many levels under the member is a hint only.
 PartyLogic.FAR_BELOW = 8
 function PartyLogic.FarBelow(questLevel, memberLevel)
     return questLevel and memberLevel and questLevel > 0 and memberLevel - questLevel > PartyLogic.FAR_BELOW or false
 end
 
--- The overlay on a lacking member's face, most urgent first. live holds the
--- quest being shared right now: { sharing = name, waiting = { [name] = true },
--- accepted = { [name] = true } }. info: { fromItem, level }.
 function PartyLogic.Face(m, row, live, info)
     live, info = live or {}, info or {}
     local name = m.name
@@ -304,8 +273,6 @@ function PartyLogic.Face(m, row, live, info)
     return "miss"
 end
 
--- Quests others hold that you lack, for the "From your party" rows: one entry
--- per quest, the holder who can send it first, else any holder.
 function PartyLogic.Offers(members, me)
     local mine = Find(members, me)
     if not mine then

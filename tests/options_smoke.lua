@@ -1,4 +1,3 @@
--- Stubbed frames: enough to build the options page and click its controls.
 local made = {}
 local function Obj(kind)
     local o = { kind = kind, scripts = {} }

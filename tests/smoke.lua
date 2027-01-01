@@ -1,4 +1,3 @@
--- Stubbed game: a quest log, the quest log's row pools and its layout frame.
 local log = {
     { isHeader = true, title = "Elwynn", isCollapsed = false },
     { questID = 1, title = "Apple" },
@@ -69,8 +68,21 @@ print = function(...)
     printed[#printed + 1] = table.concat({ ... }, " ")
 end
 
+local gameIsWriting = false
+local addonWroteRowKeys = {}
 local function Row(kind, h)
-    local r = { kind = kind, h = h, shown = true }
+    local fields = { kind = kind, h = h, shown = true }
+    local r = setmetatable({}, {
+        __index = fields,
+        __newindex = function(_, key, value)
+            if not gameIsWriting then
+                addonWroteRowKeys[#addonWroteRowKeys + 1] = key
+            end
+            fields[key] = value
+        end,
+    })
+    local wasWriting = gameIsWriting
+    gameIsWriting = true
     function r:IsShown()
         return self.shown
     end
@@ -81,11 +93,12 @@ local function Row(kind, h)
         return "TOPLEFT", nil, "TOPLEFT", self.x, self.y
     end
     function r:ClearAllPoints()
-        self.x, self.y = nil, nil
+        fields.x, fields.y = nil, nil
     end
     function r:SetPoint(_, _, _, x, y)
-        self.x, self.y = x, y
+        fields.x, fields.y = x, y
     end
+    gameIsWriting = wasWriting
     return r
 end
 local function Pool(list)
@@ -115,6 +128,7 @@ function contents:SetHeight(h)
     self.height = h
 end
 function contents:Layout()
+    gameIsWriting = true
     local kids = {}
     for _, r in ipairs(headers) do
         kids[#kids + 1] = r
@@ -132,10 +146,10 @@ function contents:Layout()
         top = top + c.h
     end
     self.height = top
+    gameIsWriting = false
 end
 QuestScrollFrame = { Contents = contents, headerFramePool = Pool(headers), titleFramePool = Pool(titles) }
 
--- The game's redraw: rows in log order, with its gaps.
 local function Redraw()
     for i = #headers, 1, -1 do
         headers[i] = nil
@@ -144,6 +158,7 @@ local function Redraw()
         titles[i] = nil
     end
     local li, prev = 2, nil
+    gameIsWriting = true
     for i, e in ipairs(log) do
         local r
         if e.isHeader then
@@ -165,6 +180,7 @@ local function Redraw()
             r.topPadding = (r.kind == "Header") and 4 or 2
         end
     end
+    gameIsWriting = false
     contents:Layout()
 end
 function QuestMapFrame_ResetFilters()
@@ -208,7 +224,6 @@ for _, r in ipairs(headers) do
     before[r.questLogIndex] = r.y
 end
 
--- The map opens over Westfall: the game re-sorts Westfall first and closes Elwynn.
 log = { log[4], log[5], log[1], log[2], log[3] }
 QuestMapFrame_ResetFilters()
 check(#calls == 1 and calls[1] == "expand Elwynn", "Elwynn reopened after the game's reset")
@@ -227,7 +242,6 @@ check(
 check(y.Elwynn == -24, "first row keeps its slot")
 check(contents.height == 20 + 4 + 26 + 2 + 16 - 3 + 16 + 4 + 26 + 2 + 16, "height follows the gaps")
 
--- Tracking quest 2 puts it first in Elwynn; untracking puts it back.
 watched[2] = true
 Redraw()
 y = {}
@@ -243,7 +257,6 @@ for _, r in ipairs(titles) do
 end
 check(y[1] > y[2], "an untracked quest goes back to its place")
 
--- Tracking a quest in a closed zone opens it, a frame later.
 local wi
 for i, e in ipairs(log) do
     if e.title == "Westfall" then
@@ -267,7 +280,6 @@ check(#timers == 1, "setting off: no zone opened")
 DucksInARowDB.expandTracked = true
 watched[3] = nil
 
--- A turn-in line that wraps makes its row taller; the rows below move down.
 Redraw()
 local y0 = {}
 for _, r in ipairs(titles) do
@@ -277,7 +289,9 @@ local h0 = contents.height
 ns.TurnInApply = function(list)
     for _, r in ipairs(list) do
         if r.questID == 1 then
+            gameIsWriting = true
             r.h = r.h + 12
+            gameIsWriting = false
         end
     end
     return true
@@ -311,6 +325,8 @@ check(#printed >= 4, "debug prints a report")
 for _, line in ipairs(printed) do
     io.write(line, "\n")
 end
+
+check(#addonWroteRowKeys == 0, "no keys written on the game's rows: " .. table.concat(addonWroteRowKeys, ", "))
 
 if failed > 0 then
     io.write(failed .. " failed\n")

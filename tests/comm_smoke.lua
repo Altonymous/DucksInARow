@@ -1,5 +1,3 @@
--- A fake party of two game clients, each with its own globals, joined by a
--- stubbed addon channel. The real Ace libraries and Comm.lua run in both.
 local clients = {}
 local now = 1000
 
@@ -103,7 +101,6 @@ local function NewClient(name, fullName)
             return true
         end,
         SendAddonMessage = function(prefix, text, channel)
-            -- The game echoes party messages back to the sender too.
             for _, other in ipairs(clients) do
                 other.deliver(prefix, text, channel, fullName)
             end
@@ -227,7 +224,6 @@ check(Comm.Key("Coding Horror") == "Coding" and Comm.Key("Lark") == "Lark", "two
 check(not pcall(Comm.Send, "hello", { level = 3 }), "sending a half message is a bug, caught at once")
 check(not pcall(Comm.On, "party", function() end), "handlers only for known kinds")
 
--- Bad messages from the wire are dropped and counted, never handed on.
 local Serializer = rowan.env.LibStub("AceSerializer-3.0")
 local AceComm = rowan.env.LibStub("AceComm-3.0")
 local raw = {}
