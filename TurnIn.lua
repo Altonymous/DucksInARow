@@ -195,12 +195,8 @@ end
 local hits = {}
 local used = 0
 
-local function Hit(i)
-    local h = hits[i]
-    if h then
-        return h
-    end
-    h = CreateFrame("Button", nil, QuestScrollFrame.Contents)
+function TurnIn.NewHit(parent)
+    local h = CreateFrame("Button", nil, parent)
     h:RegisterForClicks("LeftButtonUp")
     h:SetScript("OnClick", function(self)
         TurnIn.SetWaypoint(self.found, self.title)
@@ -211,6 +207,15 @@ local function Hit(i)
     h:SetScript("OnLeave", function()
         GameTooltip:Hide()
     end)
+    return h
+end
+
+local function Hit(i)
+    local h = hits[i]
+    if h then
+        return h
+    end
+    h = TurnIn.NewHit(QuestScrollFrame.Contents)
     local glow = h:CreateTexture(nil, "HIGHLIGHT")
     glow:SetAllPoints()
     glow:SetColorTexture(1, 0.82, 0, 0.12)

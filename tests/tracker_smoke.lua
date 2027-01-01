@@ -150,6 +150,13 @@ ns.TurnIn = {
         ns.set = f
     end,
     Tooltip = function() end,
+    NewHit = function(parent)
+        local h = CreateFrame("Button", nil, parent)
+        h:SetScript("OnClick", function(self)
+            ns.TurnIn.SetWaypoint(self.found, self.title)
+        end)
+        return h
+    end,
 }
 assert(loadfile("Tracker.lua"))("DucksInARow", ns)
 

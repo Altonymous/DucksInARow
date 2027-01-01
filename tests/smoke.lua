@@ -184,7 +184,7 @@ local function Redraw()
     contents:Layout()
 end
 function QuestMapFrame_ResetFilters()
-    for i, e in ipairs(log) do
+    for _, e in ipairs(log) do
         if e.isHeader then
             e.isCollapsed = (e.title ~= "Westfall")
         end
@@ -219,10 +219,6 @@ local function check(cond, name)
 end
 
 Redraw()
-local before = {}
-for _, r in ipairs(headers) do
-    before[r.questLogIndex] = r.y
-end
 
 log = { log[4], log[5], log[1], log[2], log[3] }
 QuestMapFrame_ResetFilters()

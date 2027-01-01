@@ -79,7 +79,7 @@ print = function() end
 local function Obj()
     local o = {}
     setmetatable(o, {
-        __index = function(t, k)
+        __index = function(_, k)
             if k == "GetChecked" then
                 return function(s)
                     return s.checked
@@ -134,8 +134,8 @@ end
 
 local menus = {}
 Menu = {
-    ModifyMenu = function(tag, fn)
-        menus[tag] = fn
+    ModifyMenu = function(menuTag, fn)
+        menus[menuTag] = fn
     end,
 }
 local function Desc(text)
