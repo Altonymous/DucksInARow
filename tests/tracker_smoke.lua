@@ -54,7 +54,11 @@ local ns = { stats = { waypoints = 0 }, db = { showTurnIn = true, turnInWhere = 
 ns.TurnIn = {
     Shows = function(where) return ns.db.showTurnIn and (ns.db.turnInWhere == "both" or ns.db.turnInWhere == where) end,
     Find = function(id) if id == 11 then return { npc = "Hemet Nesingwary", zone = "Stranglethorn Vale", x = 0.322, y = 0.176 } end end,
-    Text = function(f, indent) return ("Turn in: %s\n%sZone: %s %.1f, %.1f"):format(f.npc, indent or "", f.zone, f.x * 100, f.y * 100) end,
+    Text = function(f, indent)
+        local pad = (indent or "") .. "   "
+        return ("Turn In:\n%sZone: %s\n%sNPC: %s\n%sCoordinates: %.1f, %.1f"):format(pad, f.zone, pad, f.npc, pad, f.x * 100, f.y * 100)
+    end,
+    PlaceOnLastLine = function(h, fs) h.over = fs end,
     SetWaypoint = function(f) ns.set = f end,
     Tooltip = function() end,
 }
@@ -66,8 +70,9 @@ local function check(c, name) if not c then failed = failed + 1; io.write("FAIL 
 ns.InstallTracker()
 check(ns.trackerHooked and hookFn, "row hook registered")
 hookFn(slot, 11)
-check(done.text.t == "- Turn in: Hemet Nesingwary\n   Zone: Stranglethorn Vale 32.2, 17.6", "completed line rewritten")
-check(done.lastH == 28 and done.h == 28 and renders == 1, "taller row: one more render")
+check(done.text.t == "- Turn In:\n      Zone: Stranglethorn Vale\n      NPC: Hemet Nesingwary\n      Coordinates: 32.2, 17.6", "completed line rewritten")
+check(done.lastH == 56 and done.h == 56 and renders == 1, "taller row: one more render")
+check(done.ducksHit.over == done.text, "click area placed on the row's last line")
 check(other.text.t == "- 0/10 Encrusted Tail Fin", "unfinished quest untouched")
 check(done.lastText == "- Take Kravel's Crate to Hemet in Stranglethorn.", "the tracker's own text kept for its cache")
 hookFn(slot, 11)

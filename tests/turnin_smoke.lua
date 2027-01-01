@@ -43,20 +43,30 @@ local function Obj(kind)
         if k == "GetHeight" then return function(s) return s.h end end
         if k == "Show" then return function(s) s.shown = true end end
         if k == "Hide" then return function(s) s.shown = false end end
+        if k == "SetPoint" then return function(s, pt, _, _, _, y) if pt == "TOPLEFT" then s.top = y end end end
         if k == "GetFrameLevel" then return function() return 3 end end
         if k == "CreateTexture" then return function() return Obj("tex") end end
         return function() end
     end })
     return o
 end
-CreateFrame = function(kind) return Obj(kind) end
+local buttons = {}
+CreateFrame = function(kind)
+    local o = Obj(kind)
+    if kind == "Button" then buttons[#buttons + 1] = o end
+    return o
+end
 
 -- A text line whose height follows its text: 12 per 30 characters.
 local function Line(questID)
     local line = Obj("line")
     line.questID, line.h = questID, 12
-    line.Text = { SetText = function(s, t) s.text = t end,
-        GetStringHeight = function(s) return 12 * math.ceil(#(s.text or "") / 30) end }
+    line.Text = { SetText = function(s, t) s.text = t end, GetText = function(s) return s.text end,
+        GetStringHeight = function(s)
+            local n = 0
+            for part in ((s.text or "") .. "\n"):gmatch("(.-)\n") do n = n + math.max(1, math.ceil(#part / 30)) end
+            return 12 * n
+        end }
     return line
 end
 local lines = { Line(11), Line(12), Line(13) }
@@ -72,10 +82,11 @@ local failed = 0
 local function check(c, name) if not c then failed = failed + 1; io.write("FAIL " .. name .. "\n") end end
 
 local grew = ns.TurnInApply(rows)
-check(lines[1].Text.text == "Turn in: Eagan Peltskinner\nZone: Elwynn Forest 48.2, 40.1", "game spot with the database's name")
-check(lines[2].Text.text == "Turn in: Gryan Stoutmantle\nZone: Westfall 56.3, 47.5", "database spot when the game has none")
+check(lines[1].Text.text == "Turn In:\n   Zone: Elwynn Forest\n   NPC: Eagan Peltskinner\n   Coordinates: 48.2, 40.1", "game spot with the database's name")
+check(lines[2].Text.text == "Turn In:\n   Zone: Westfall\n   NPC: Gryan Stoutmantle\n   Coordinates: 56.3, 47.5", "database spot when the game has none")
 check(lines[3].Text.text == nil, "no data: the game's line stays")
-check(grew and rows[1].h == 40 + 12 and lines[1].h == 24, "a wrapped line grows its row")
+check(grew and rows[1].h == 40 + 36 and lines[1].h == 48, "four lines grow the row")
+check(buttons[1] and buttons[1].top == -36 and buttons[1].h == 12, "click area only over the Coordinates line")
 
 ns.TurnIn.SetWaypoint(ns.TurnIn.Find(11), "Wolves Across the Border")
 check(C_Map.point.m == 1429 and math.abs(C_Map.point.x - 0.482) < 1e-9 and supertracked, "waypoint set and tracked")

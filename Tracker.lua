@@ -24,7 +24,6 @@ local function Hit(row)
     if h then return h end
     h = CreateFrame("Button", nil, row)
     h:RegisterForClicks("LeftButtonUp")
-    h:SetAllPoints(row)
     h:SetFrameLevel(row:GetFrameLevel() + 6)
     h:SetScript("OnClick", function(self) TurnIn.SetWaypoint(self.found, self.title) end)
     h:SetScript("OnEnter", function(self) TurnIn.Tooltip(self, self.found, self.title, self.questID) end)
@@ -67,6 +66,7 @@ local function Fixup()
             local head = row.head
             hit.found, hit.questID = found, id
             hit.title = head and head.text and head.text:GetText() or nil
+            TurnIn.PlaceOnLastLine(hit, row.text)
             hit:Show()
         else
             if touched[row] then

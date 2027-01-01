@@ -32,7 +32,7 @@ Install and play. The quest log beside the map holds its order from login on.
 | Kept headers | A zone header you opened or closed stays that way when the map opens, instead of the game closing every zone not on the map. |
 | Quest groups | In the log's gear menu: Grey, Green, Yellow, Orange, Red (the title colours), Elite, Dungeon, Raid (the log's tags), Group (suggested group of 2 or more), Repeatable. One group at a time. |
 | Header actions | Right-click a zone or class header: the game's Track all and Untrack all, plus Ducks in a Row's Quest groups for that zone and Drop all. |
-| Turn-in line | Under a completed quest, in the quest tracker, the quest log or both, the game's line becomes who to see and where: `Turn in: Eagan Peltskinner` then `Zone: Elwynn Forest 48.2, 40.1`. Click it for a waypoint; hover it for the route when the turn-in is far away. Only quests the game marks complete get one. |
+| Turn-in line | Under a completed quest, in the quest tracker, the quest log or both, the game's line becomes `Turn In:` with the turn-in's `Zone:`, `NPC:` and `Coordinates:` on their own lines below it. Click the Coordinates line for a waypoint; hover it for the route when the turn-in is far away. Only quests the game marks complete get one. |
 | Tracked first | Inside each zone, tracked quests come first, then the rest; each part keeps the chosen order. |
 
 ## Reference

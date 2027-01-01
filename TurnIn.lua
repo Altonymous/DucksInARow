@@ -110,10 +110,30 @@ function TurnIn.Find(questID)
     return found or nil
 end
 
--- indent: put before the second line, so it lines up under the first's text.
+-- indent: put before the later lines, so they line up under the first's text.
+-- Coordinates stays the last line: only it takes the waypoint click.
+local SUB = "   "
 function TurnIn.Text(found, indent)
-    return ("Turn in: %s\n%sZone: %s %.1f, %.1f"):format(found.npc or "see the map", indent or "",
-        found.zone, found.x * 100, found.y * 100)
+    local pad = (indent or "") .. SUB
+    local lines = { "Turn In:", pad .. "Zone: " .. found.zone }
+    if found.npc then lines[#lines + 1] = pad .. "NPC: " .. found.npc end
+    lines[#lines + 1] = ("%sCoordinates: %.1f, %.1f"):format(pad, found.x * 100, found.y * 100)
+    return table.concat(lines, "\n")
+end
+
+-- Puts a click area over the last line of fs. A long zone or NPC name can
+-- wrap, so the line height comes from the font when the client says it.
+function TurnIn.PlaceOnLastLine(h, fs)
+    local full = fs:GetStringHeight()
+    local one = fs.GetLineHeight and fs:GetLineHeight()
+    if not one or one <= 0 then
+        local _, breaks = (fs:GetText() or ""):gsub("\n", "")
+        one = full / (breaks + 1)
+    end
+    h:ClearAllPoints()
+    h:SetPoint("TOPLEFT", fs, "TOPLEFT", 0, one - full)
+    h:SetPoint("TOPRIGHT", fs, "TOPRIGHT", 0, one - full)
+    h:SetHeight(one)
 end
 
 function TurnIn.Shows(where)
@@ -202,8 +222,7 @@ function TurnIn.Apply(rows)
                 used = used + 1
                 local h = Hit(used)
                 h.found, h.title, h.questID = found, row.info and row.info.title, id
-                h:ClearAllPoints()
-                h:SetAllPoints(line)
+                TurnIn.PlaceOnLastLine(h, line.Text)
                 h:SetFrameLevel(row:GetFrameLevel() + 5)
                 h:Show()
             end

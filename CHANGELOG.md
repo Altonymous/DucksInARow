@@ -3,7 +3,7 @@
 ## Unreleased
 
 **Added**
-- Completed quests show who to turn in to and where, in the quest tracker, the quest log or both (setting); click the line for a waypoint, hover it for the route.
+- Completed quests show who to turn in to and where, in the quest tracker, the quest log or both (setting); each shows Zone, NPC and Coordinates on their own lines; click the Coordinates line for a waypoint, hover it for the route.
 - `/ducks turnin` prints what the game and the quest database know about each completed quest's turn-in.
 - The World Map's quest log keeps a steady order: zones and quests stay where they were at login, and a new quest joins its own zone.
 - Order setting: Steady (default), Alphabetical, or Game's own.
