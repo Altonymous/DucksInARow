@@ -1,0 +1,490 @@
+[
+  {
+    "addonName": "DucksInARow",
+    "filePath": "(whole addon)",
+    "measureName": "lineCoverage",
+    "bestValue": 88.37,
+    "recordedAt": "2027-01-01T20:23:54Z",
+    "recordedAtCommit": "565bcc1"
+  },
+  {
+    "addonName": "DucksInARow",
+    "filePath": "Bulk.lua",
+    "measureName": "commentLines",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:23:54Z",
+    "recordedAtCommit": "565bcc1"
+  },
+  {
+    "addonName": "DucksInARow",
+    "filePath": "Bulk.lua",
+    "measureName": "copiedTokens",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:23:54Z",
+    "recordedAtCommit": "565bcc1"
+  },
+  {
+    "addonName": "DucksInARow",
+    "filePath": "Bulk.lua",
+    "measureName": "lintWarnings",
+    "bestValue": 6,
+    "recordedAt": "2027-01-01T20:23:54Z",
+    "recordedAtCommit": "565bcc1"
+  },
+  {
+    "addonName": "DucksInARow",
+    "filePath": "Bulk.lua",
+    "measureName": "maxFunctionComplexity",
+    "bestValue": 16,
+    "recordedAt": "2027-01-01T20:23:54Z",
+    "recordedAtCommit": "565bcc1"
+  },
+  {
+    "addonName": "DucksInARow",
+    "filePath": "Comm.lua",
+    "measureName": "commentLines",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:23:54Z",
+    "recordedAtCommit": "565bcc1"
+  },
+  {
+    "addonName": "DucksInARow",
+    "filePath": "Comm.lua",
+    "measureName": "copiedTokens",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:23:54Z",
+    "recordedAtCommit": "565bcc1"
+  },
+  {
+    "addonName": "DucksInARow",
+    "filePath": "Comm.lua",
+    "measureName": "lintWarnings",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:23:54Z",
+    "recordedAtCommit": "565bcc1"
+  },
+  {
+    "addonName": "DucksInARow",
+    "filePath": "Comm.lua",
+    "measureName": "maxFunctionComplexity",
+    "bestValue": 9,
+    "recordedAt": "2027-01-01T20:23:54Z",
+    "recordedAtCommit": "565bcc1"
+  },
+  {
+    "addonName": "DucksInARow",
+    "filePath": "Core.lua",
+    "measureName": "commentLines",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:23:54Z",
+    "recordedAtCommit": "565bcc1"
+  },
+  {
+    "addonName": "DucksInARow",
+    "filePath": "Core.lua",
+    "measureName": "copiedTokens",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:23:54Z",
+    "recordedAtCommit": "565bcc1"
+  },
+  {
+    "addonName": "DucksInARow",
+    "filePath": "Core.lua",
+    "measureName": "lintWarnings",
+    "bestValue": 10,
+    "recordedAt": "2027-01-01T20:23:54Z",
+    "recordedAtCommit": "565bcc1"
+  },
+  {
+    "addonName": "DucksInARow",
+    "filePath": "Core.lua",
+    "measureName": "maxFunctionComplexity",
+    "bestValue": 49,
+    "recordedAt": "2027-01-01T20:23:54Z",
+    "recordedAtCommit": "565bcc1"
+  },
+  {
+    "addonName": "DucksInARow",
+    "filePath": "Groups.lua",
+    "measureName": "commentLines",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:23:54Z",
+    "recordedAtCommit": "565bcc1"
+  },
+  {
+    "addonName": "DucksInARow",
+    "filePath": "Groups.lua",
+    "measureName": "copiedTokens",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:23:54Z",
+    "recordedAtCommit": "565bcc1"
+  },
+  {
+    "addonName": "DucksInARow",
+    "filePath": "Groups.lua",
+    "measureName": "lintWarnings",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:23:54Z",
+    "recordedAtCommit": "565bcc1"
+  },
+  {
+    "addonName": "DucksInARow",
+    "filePath": "Groups.lua",
+    "measureName": "maxFunctionComplexity",
+    "bestValue": 12,
+    "recordedAt": "2027-01-01T20:23:54Z",
+    "recordedAtCommit": "565bcc1"
+  },
+  {
+    "addonName": "DucksInARow",
+    "filePath": "Options.lua",
+    "measureName": "commentLines",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:23:54Z",
+    "recordedAtCommit": "565bcc1"
+  },
+  {
+    "addonName": "DucksInARow",
+    "filePath": "Options.lua",
+    "measureName": "copiedTokens",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:23:54Z",
+    "recordedAtCommit": "565bcc1"
+  },
+  {
+    "addonName": "DucksInARow",
+    "filePath": "Options.lua",
+    "measureName": "lintWarnings",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:23:54Z",
+    "recordedAtCommit": "565bcc1"
+  },
+  {
+    "addonName": "DucksInARow",
+    "filePath": "Options.lua",
+    "measureName": "maxFunctionComplexity",
+    "bestValue": 8,
+    "recordedAt": "2027-01-01T20:23:54Z",
+    "recordedAtCommit": "565bcc1"
+  },
+  {
+    "addonName": "DucksInARow",
+    "filePath": "Order.lua",
+    "measureName": "commentLines",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:23:54Z",
+    "recordedAtCommit": "565bcc1"
+  },
+  {
+    "addonName": "DucksInARow",
+    "filePath": "Order.lua",
+    "measureName": "copiedTokens",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:23:54Z",
+    "recordedAtCommit": "565bcc1"
+  },
+  {
+    "addonName": "DucksInARow",
+    "filePath": "Order.lua",
+    "measureName": "lintWarnings",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:23:54Z",
+    "recordedAtCommit": "565bcc1"
+  },
+  {
+    "addonName": "DucksInARow",
+    "filePath": "Order.lua",
+    "measureName": "maxFunctionComplexity",
+    "bestValue": 16,
+    "recordedAt": "2027-01-01T20:23:54Z",
+    "recordedAtCommit": "565bcc1"
+  },
+  {
+    "addonName": "DucksInARow",
+    "filePath": "Party.lua",
+    "measureName": "commentLines",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:23:54Z",
+    "recordedAtCommit": "565bcc1"
+  },
+  {
+    "addonName": "DucksInARow",
+    "filePath": "Party.lua",
+    "measureName": "copiedTokens",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:23:54Z",
+    "recordedAtCommit": "565bcc1"
+  },
+  {
+    "addonName": "DucksInARow",
+    "filePath": "Party.lua",
+    "measureName": "lintWarnings",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:23:54Z",
+    "recordedAtCommit": "565bcc1"
+  },
+  {
+    "addonName": "DucksInARow",
+    "filePath": "Party.lua",
+    "measureName": "maxFunctionComplexity",
+    "bestValue": 15,
+    "recordedAt": "2027-01-01T20:23:54Z",
+    "recordedAtCommit": "565bcc1"
+  },
+  {
+    "addonName": "DucksInARow",
+    "filePath": "PartyLogic.lua",
+    "measureName": "commentLines",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:23:54Z",
+    "recordedAtCommit": "565bcc1"
+  },
+  {
+    "addonName": "DucksInARow",
+    "filePath": "PartyLogic.lua",
+    "measureName": "copiedTokens",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:23:54Z",
+    "recordedAtCommit": "565bcc1"
+  },
+  {
+    "addonName": "DucksInARow",
+    "filePath": "PartyLogic.lua",
+    "measureName": "lintWarnings",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:23:54Z",
+    "recordedAtCommit": "565bcc1"
+  },
+  {
+    "addonName": "DucksInARow",
+    "filePath": "PartyLogic.lua",
+    "measureName": "maxFunctionComplexity",
+    "bestValue": 18,
+    "recordedAt": "2027-01-01T20:23:54Z",
+    "recordedAtCommit": "565bcc1"
+  },
+  {
+    "addonName": "DucksInARow",
+    "filePath": "Tracker.lua",
+    "measureName": "commentLines",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:23:54Z",
+    "recordedAtCommit": "565bcc1"
+  },
+  {
+    "addonName": "DucksInARow",
+    "filePath": "Tracker.lua",
+    "measureName": "copiedTokens",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:23:54Z",
+    "recordedAtCommit": "565bcc1"
+  },
+  {
+    "addonName": "DucksInARow",
+    "filePath": "Tracker.lua",
+    "measureName": "lintWarnings",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:23:54Z",
+    "recordedAtCommit": "565bcc1"
+  },
+  {
+    "addonName": "DucksInARow",
+    "filePath": "Tracker.lua",
+    "measureName": "maxFunctionComplexity",
+    "bestValue": 23,
+    "recordedAt": "2027-01-01T20:23:54Z",
+    "recordedAtCommit": "565bcc1"
+  },
+  {
+    "addonName": "DucksInARow",
+    "filePath": "TurnIn.lua",
+    "measureName": "commentLines",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:23:54Z",
+    "recordedAtCommit": "565bcc1"
+  },
+  {
+    "addonName": "DucksInARow",
+    "filePath": "TurnIn.lua",
+    "measureName": "copiedTokens",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:23:54Z",
+    "recordedAtCommit": "565bcc1"
+  },
+  {
+    "addonName": "DucksInARow",
+    "filePath": "TurnIn.lua",
+    "measureName": "lintWarnings",
+    "bestValue": 4,
+    "recordedAt": "2027-01-01T20:23:54Z",
+    "recordedAtCommit": "565bcc1"
+  },
+  {
+    "addonName": "DucksInARow",
+    "filePath": "TurnIn.lua",
+    "measureName": "maxFunctionComplexity",
+    "bestValue": 21,
+    "recordedAt": "2027-01-01T20:23:54Z",
+    "recordedAtCommit": "565bcc1"
+  },
+  {
+    "addonName": "DucksInARow",
+    "filePath": "tests/bulk_smoke.lua",
+    "measureName": "commentLines",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:23:54Z",
+    "recordedAtCommit": "565bcc1"
+  },
+  {
+    "addonName": "DucksInARow",
+    "filePath": "tests/bulk_smoke.lua",
+    "measureName": "lintWarnings",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:23:54Z",
+    "recordedAtCommit": "565bcc1"
+  },
+  {
+    "addonName": "DucksInARow",
+    "filePath": "tests/comm_smoke.lua",
+    "measureName": "commentLines",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:23:54Z",
+    "recordedAtCommit": "565bcc1"
+  },
+  {
+    "addonName": "DucksInARow",
+    "filePath": "tests/comm_smoke.lua",
+    "measureName": "lintWarnings",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:23:54Z",
+    "recordedAtCommit": "565bcc1"
+  },
+  {
+    "addonName": "DucksInARow",
+    "filePath": "tests/options_smoke.lua",
+    "measureName": "commentLines",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:23:54Z",
+    "recordedAtCommit": "565bcc1"
+  },
+  {
+    "addonName": "DucksInARow",
+    "filePath": "tests/options_smoke.lua",
+    "measureName": "lintWarnings",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:23:54Z",
+    "recordedAtCommit": "565bcc1"
+  },
+  {
+    "addonName": "DucksInARow",
+    "filePath": "tests/party_smoke.lua",
+    "measureName": "commentLines",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:23:54Z",
+    "recordedAtCommit": "565bcc1"
+  },
+  {
+    "addonName": "DucksInARow",
+    "filePath": "tests/party_smoke.lua",
+    "measureName": "lintWarnings",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:23:54Z",
+    "recordedAtCommit": "565bcc1"
+  },
+  {
+    "addonName": "DucksInARow",
+    "filePath": "tests/smoke.lua",
+    "measureName": "commentLines",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:23:54Z",
+    "recordedAtCommit": "565bcc1"
+  },
+  {
+    "addonName": "DucksInARow",
+    "filePath": "tests/smoke.lua",
+    "measureName": "lintWarnings",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:23:54Z",
+    "recordedAtCommit": "565bcc1"
+  },
+  {
+    "addonName": "DucksInARow",
+    "filePath": "tests/test_groups.lua",
+    "measureName": "commentLines",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:23:54Z",
+    "recordedAtCommit": "565bcc1"
+  },
+  {
+    "addonName": "DucksInARow",
+    "filePath": "tests/test_groups.lua",
+    "measureName": "lintWarnings",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:23:54Z",
+    "recordedAtCommit": "565bcc1"
+  },
+  {
+    "addonName": "DucksInARow",
+    "filePath": "tests/test_order.lua",
+    "measureName": "commentLines",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:23:54Z",
+    "recordedAtCommit": "565bcc1"
+  },
+  {
+    "addonName": "DucksInARow",
+    "filePath": "tests/test_order.lua",
+    "measureName": "lintWarnings",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:23:54Z",
+    "recordedAtCommit": "565bcc1"
+  },
+  {
+    "addonName": "DucksInARow",
+    "filePath": "tests/test_party_logic.lua",
+    "measureName": "commentLines",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:23:54Z",
+    "recordedAtCommit": "565bcc1"
+  },
+  {
+    "addonName": "DucksInARow",
+    "filePath": "tests/test_party_logic.lua",
+    "measureName": "lintWarnings",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:23:54Z",
+    "recordedAtCommit": "565bcc1"
+  },
+  {
+    "addonName": "DucksInARow",
+    "filePath": "tests/tracker_smoke.lua",
+    "measureName": "commentLines",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:23:54Z",
+    "recordedAtCommit": "565bcc1"
+  },
+  {
+    "addonName": "DucksInARow",
+    "filePath": "tests/tracker_smoke.lua",
+    "measureName": "lintWarnings",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:23:54Z",
+    "recordedAtCommit": "565bcc1"
+  },
+  {
+    "addonName": "DucksInARow",
+    "filePath": "tests/turnin_smoke.lua",
+    "measureName": "commentLines",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:23:54Z",
+    "recordedAtCommit": "565bcc1"
+  },
+  {
+    "addonName": "DucksInARow",
+    "filePath": "tests/turnin_smoke.lua",
+    "measureName": "lintWarnings",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:23:54Z",
+    "recordedAtCommit": "565bcc1"
+  }
+]
