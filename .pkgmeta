@@ -1,4 +1,4 @@
-package-as: LogLock
+package-as: DucksInARow
 
 manual-changelog:
   filename: CHANGELOG.md
@@ -7,3 +7,5 @@ manual-changelog:
 ignore:
   - tests
   - README.md
+  - .addon-checks.json
+  - .quality-baseline.json

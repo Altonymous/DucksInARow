@@ -1,0 +1,10 @@
+{
+  "globals": ["SLASH_DUCKSINAROW1", "SLASH_DUCKSINAROW2", "TomTom"],
+  "referenceAllow": [
+    {
+      "name": "EllesmereUI",
+      "file": "Tracker.lua",
+      "why": "Optional quest tracker integration: turn-in lines go through EllesmereUI's public row hook only when RegisterQuestTrackerRow exists; without it the tracker is left alone and the quest log lines still work."
+    }
+  ]
+}
